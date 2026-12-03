@@ -4,14 +4,16 @@
    ========================================================== */
 :root {
   /* Colors */
-  --ink: #1f2a2e;        /* text */
-  --paper: #faf7f2;      /* page background */
+  --ink: #16223a;        /* text */
+  --paper: #f7f3ec;      /* warm cream page background */
   --card: #ffffff;       /* surfaces */
-  --brand: #1f5f5b;      /* deep teal: buttons, links */
-  --accent: #c8963e;     /* warm gold: highlights, favorites */
-  --line: #e4ddd2;       /* borders (tint of paper) */
-  --muted: #5e6b6e;      /* secondary text (tint of ink) */
+  --brand: #1c2f52;      /* twilight navy: buttons, links, header */
+  --accent: #c9a24a;     /* gold, from Marion's banner */
+  --line: #e6dfd2;       /* borders (tint of paper) */
+  --muted: #5b6577;      /* secondary text (tint of ink) */
   --danger: #a8402f;     /* errors */
+  --brand-tint: #e8ecf4; /* selected chips, labels */
+  --success: #2f7d55;    /* "on" states */
 
   /* Text sizes */
   --text-sm: 0.875rem;
@@ -66,6 +68,7 @@ h3 {
   font-family: var(--font-display), Georgia, serif;
   font-weight: 600;
   line-height: 1.2;
+  letter-spacing: 0.01em;
 }
 h1 { font-size: var(--text-xl); }
 h2 { font-size: var(--text-lg); }
@@ -130,7 +133,13 @@ a {
   text-decoration: none;
   cursor: pointer;
 }
-.btn:hover { filter: brightness(1.1); }
+.btn:hover { filter: brightness(1.15); }
+
+.btn-gold {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
 .btn:disabled { opacity: 0.6; cursor: wait; }
 
 .btn-outline {
@@ -210,4 +219,33 @@ fieldset {
     grid-template-columns: 1fr;
   }
   h1 { font-size: 1.75rem; }
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  background: var(--brand);
+  color: #e9e4d8;
+  margin-top: var(--s8);
+  border-top: 3px solid var(--accent);
+}
+
+.site-footer a {
+  color: var(--accent);
+}
+
+.site-footer .container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.footer-name {
+  font-family: var(--font-script), cursive;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.footer-note {
+  opacity: 0.7;
 }

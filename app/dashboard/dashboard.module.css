@@ -23,7 +23,7 @@
   height: 10px;
   border-radius: 50%;
 }
-.dotOn { background: #3f9b6a; }
+.dotOn { background: var(--success); }
 .dotOff { background: var(--muted); }
 
 .board {

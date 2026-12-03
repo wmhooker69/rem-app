@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import banner from "@/public/images/marion-banner.jpg";
 import styles from "./home.module.css";
 
 const steps = [
@@ -19,21 +21,30 @@ const steps = [
 export default function Home() {
   return (
     <>
-      <section className={styles.hero}>
+      <section className={styles.banner}>
+        <Image
+          src={banner}
+          alt="Marion Hooker, Real Estate Consultant and Luxury Home Specialist. When you're ready to buy, sell or invest in real estate. Serving Fayetteville, NC."
+          priority
+          placeholder="blur"
+          sizes="(max-width: 1100px) 100vw, 1100px"
+          className={styles.bannerImage}
+        />
+      </section>
+
+      <section className={styles.intro}>
         <div className="container">
-          <p className={styles.eyebrow}>Real Estate by Marion</p>
-          <h1 className={styles.title}>
-            Your next home, delivered five at a time.
-          </h1>
+          <p className={styles.eyebrow}>When you&apos;re ready to buy</p>
+          <h1 className={styles.title}>Your next home, delivered five at a time.</h1>
           <p className={styles.lead}>
-            Tell Marion what you&apos;re looking for once. Each day you&apos;ll
-            get a short list of homes that fit, and you can pause anytime.
+            Tell Marion what you&apos;re looking for once. Each morning you&apos;ll get a short
+            list of homes that fit, hand-matched to your wish list, and you can pause anytime.
           </p>
           <div className={styles.actions}>
-            <Link href="/signup" className="btn">
+            <Link href="/signup" className="btn btn-gold">
               Create a free account
             </Link>
-            <Link href="/login" className="btn btn-outline">
+            <Link href="/login" className={`btn ${styles.ghost}`}>
               I already have one
             </Link>
           </div>
@@ -41,7 +52,8 @@ export default function Home() {
       </section>
 
       <section className="container" aria-labelledby="how">
-        <h2 id="how">How it works</h2>
+        <p className={styles.eyebrowDark}>How it works</p>
+        <h2 id="how" className={styles.sectionTitle}>Three simple steps</h2>
         <ol className={styles.steps}>
           {steps.map((step, i) => (
             <li key={step.title} className="card">

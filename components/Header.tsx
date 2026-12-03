@@ -9,7 +9,7 @@ export function Header() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href="/" className={styles.brand}>
-          <span className={styles.mark}>REM</span>
+          <span className={styles.mark}>Marion Hooker</span>
           <span className={styles.name}>Real Estate by Marion</span>
         </Link>
         {/* Reading the login cookie happens at request time, so it streams in. */}

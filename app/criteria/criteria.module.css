@@ -43,5 +43,5 @@
 
 .chip:has(input:checked) {
   border-color: var(--brand);
-  background: #e6f0ef;
+  background: var(--brand-tint);
 }
