@@ -9,6 +9,7 @@ import { SetupNotice } from "@/components/SetupNotice";
 import { NoteForm } from "./NoteForm";
 import { NoteItem } from "./NoteItem";
 import styles from "./folder.module.css";
+import type { ShowingStatus } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Client folder · Real Estate by Marion" };
 
@@ -24,7 +25,7 @@ export default function FolderPage({ params }: PageProps<"/folder/[clientId]">) 
   );
 }
 
-const SHOWING_LABEL: Record<string, string> = {
+const SHOWING_LABEL: Record<ShowingStatus, string> = {
   requested: "Showing requested",
   scheduled: "Showing scheduled",
   completed: "Toured",

@@ -3,18 +3,16 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "./auth";
 import { createUserClient } from "./supabase/server";
 import { describeCriteria } from "./criteria-summary";
-import type { DeliveryStatus, Listing, SearchCriteria } from "./types";
+import type { AgentTask, Delivery, DeliveryStatus, Listing, SearchCriteria, ShowingRequest } from "./types";
 import { listNotes } from "./notes";
 
 export type FolderHome = {
   listing: Listing;
   status: DeliveryStatus | null;
-  showing: { status: string; preferred_times: string; note: string | null; created_at: string } | null;
+  showing: Pick<ShowingRequest, "status" | "preferred_times" | "note" | "created_at"> | null;
 };
 
-export type { Note as FolderNote } from "./notes";
-
-export type FolderTask = { id: number; kind: string; title: string; due_on: string };
+export type FolderTask = Pick<AgentTask, "id" | "kind" | "title" | "due_on">;
 
 /**
  * Everything in one client's folder. A client may open only their own
@@ -35,7 +33,7 @@ export async function getFolder(clientId: string) {
       .select("status, listing:listings(*)")
       .eq("user_id", clientId)
       .eq("status", "favorite")
-      .returns<{ status: DeliveryStatus; listing: Listing }[]>(),
+      .returns<Pick<Delivery, "status" | "listing">[]>(),
     supabase
       .from("showing_requests")
       .select("status, preferred_times, note, created_at, listing:listings(*)")

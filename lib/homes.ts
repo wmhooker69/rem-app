@@ -1,6 +1,7 @@
 import "server-only";
 import { createUserClient } from "./supabase/server";
-import type { Delivery } from "./types";
+import type { Delivery, Listing, ShowingRequest } from "./types";
+import type { CurrentUser } from "./auth";
 
 export type HomesResponse = {
   homes: Delivery[];
@@ -29,10 +30,10 @@ export async function getHomesFor(userId: string): Promise<HomesResponse> {
 }
 
 export type HomeDetail = {
-  listing: Delivery["listing"];
+  listing: Listing;
   /** The buyer's copy of this home; null when the agent is viewing. */
-  delivery: { id: number; status: Delivery["status"]; delivered_on: string } | null;
-  showing: { status: string; preferred_times: string; created_at: string } | null;
+  delivery: Pick<Delivery, "id" | "status" | "delivered_on"> | null;
+  showing: Pick<ShowingRequest, "status" | "preferred_times" | "created_at"> | null;
 };
 
 /**
@@ -41,7 +42,7 @@ export type HomeDetail = {
  * not found, so the page can show a 404.
  */
 export async function getHomeDetail(
-  viewer: { id: string; role: "client" | "agent" },
+  viewer: Pick<CurrentUser, "id" | "role">,
   listingId: number,
 ): Promise<HomeDetail | null> {
   if (!Number.isSafeInteger(listingId) || listingId <= 0) return null;
@@ -51,7 +52,7 @@ export async function getHomeDetail(
     .from("listings")
     .select("*")
     .eq("id", listingId)
-    .maybeSingle<Delivery["listing"]>();
+    .maybeSingle<Listing>();
   if (error) throw new Error(`Couldn't load home ${listingId}: ${error.message}`);
   if (!listing) return null;
   if (viewer.role === "agent") return { listing, delivery: null, showing: null };

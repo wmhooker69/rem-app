@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 import { deliverBatch } from "@/lib/batch";
 import { isoDay } from "@/lib/dates";
-import { TIMEFRAMES, type Timeframe } from "@/lib/types";
+import { TIMEFRAMES, type TaskKind, type Timeframe } from "@/lib/types";
 
 export type CriteriaField =
   | "state" | "timeframe"
@@ -108,7 +108,7 @@ export async function saveCriteria(
   if (isNew) {
     await supabase.from("agent_tasks").insert({
       client_id: user.id,
-      kind: "new_client",
+      kind: "new_client" satisfies TaskKind,
       title: `Welcome call: ${name} (buying ${TIMEFRAMES.find((t) => t.value === timeframe)?.label.toLowerCase()})`,
       due_on: isoDay(timeframe === "asap" ? 0 : 1),
     });
@@ -117,7 +117,7 @@ export async function saveCriteria(
   } else {
     await supabase.from("agent_tasks").insert({
       client_id: user.id,
-      kind: "criteria_updated",
+      kind: "criteria_updated" satisfies TaskKind,
       title: `Review updated search: ${name}`,
       due_on: isoDay(1),
     });

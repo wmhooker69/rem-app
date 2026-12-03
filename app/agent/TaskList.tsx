@@ -3,12 +3,13 @@
 import { useTransition } from "react";
 import Link from "next/link";
 import type { Task } from "@/lib/agent-data";
+import type { TaskKind } from "@/lib/types";
 import { formatDay } from "@/lib/format";
 import { isoDay } from "@/lib/dates";
 import { setTaskDone } from "./actions";
 import styles from "./agent.module.css";
 
-const KIND_LABEL: Record<string, string> = {
+const KIND_LABEL: Record<TaskKind, string> = {
   new_client: "New client",
   criteria_updated: "Search changed",
   showing_request: "Showing",
@@ -56,7 +57,7 @@ function TaskItem({ task, overdue, dueToday }: { task: Task; overdue?: boolean; 
         onChange={(e) => startTransition(() => setTaskDone(task.id, e.target.checked))}
       />
       <label htmlFor={id}>
-        <span className={styles.kind}>{KIND_LABEL[task.kind] ?? task.kind}</span> {task.title}
+        <span className={styles.kind}>{KIND_LABEL[task.kind]}</span> {task.title}
         {task.client && (
           <span className="small muted">
             {" "}· <Link href={`/folder/${task.client_id}`}>Open folder</Link>

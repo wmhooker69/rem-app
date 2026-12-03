@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 import { isoDay } from "@/lib/dates";
-import type { DeliveryStatus } from "@/lib/types";
+import type { DeliveryStatus, TaskKind } from "@/lib/types";
 
 async function signedInClient() {
   const user = await getCurrentUser();
@@ -52,7 +52,7 @@ export async function requestShowing(
   await supabase.from("agent_tasks").insert({
     client_id: user.id,
     listing_id: listingId,
-    kind: "showing_request",
+    kind: "showing_request" satisfies TaskKind,
     title: `Schedule showing: ${address} for ${user.fullName ?? user.email} (${preferredTimes})`,
     due_on: isoDay(0),
   });
@@ -77,7 +77,7 @@ export async function setPushesPaused(paused: boolean) {
   if (paused) {
     await supabase.from("agent_tasks").insert({
       client_id: user.id,
-      kind: "pushes_paused",
+      kind: "pushes_paused" satisfies TaskKind,
       title: `Check in: ${user.fullName ?? user.email} paused daily homes`,
       due_on: isoDay(2),
     });

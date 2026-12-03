@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { FolderNote } from "@/lib/folder";
+import type { Note } from "@/lib/types";
 import { checkBody } from "@/lib/note-rules";
 import styles from "./folder.module.css";
 
-type Props = { note: FolderNote; mine: boolean; postedOn: string };
+type Props = { note: Note; mine: boolean; postedOn: string };
 
 /** One note. Its author can edit it (PATCH) or delete it (DELETE). */
 export function NoteItem({ note, mine, postedOn }: Props) {

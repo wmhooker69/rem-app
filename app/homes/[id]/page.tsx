@@ -8,6 +8,7 @@ import { HousePhoto } from "@/components/HousePhoto";
 import { SetupNotice } from "@/components/SetupNotice";
 import { HomeActions } from "@/app/dashboard/HomeActions";
 import styles from "./home.module.css";
+import type { ShowingStatus } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Home details · Real Estate by Marion" };
 
@@ -21,7 +22,7 @@ export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
   );
 }
 
-const SHOWING_LABEL: Record<string, string> = {
+const SHOWING_LABEL: Record<ShowingStatus, string> = {
   requested: "Showing requested. Marion will be in touch to confirm.",
   scheduled: "Showing scheduled.",
   completed: "You've toured this home.",
@@ -74,7 +75,7 @@ async function HomeDetails({ id }: { id: number }) {
 
           {showing && (
             <p className="notice small">
-              {SHOWING_LABEL[showing.status] ?? showing.status} You asked for: {showing.preferred_times}
+              {SHOWING_LABEL[showing.status]} You asked for: {showing.preferred_times}
             </p>
           )}
 

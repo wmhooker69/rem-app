@@ -3,11 +3,11 @@
 import { useTransition } from "react";
 import Link from "next/link";
 import type { Showing } from "@/lib/agent-data";
+import { SHOWING_STATUSES, type ShowingStatus } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
 import { setShowingStatus } from "./actions";
 import styles from "./agent.module.css";
 
-const STATUSES = ["requested", "scheduled", "completed", "cancelled"];
 
 export function ShowingTable({ showings }: { showings: Showing[] }) {
   if (showings.length === 0) return <p className="muted">No showing requests yet.</p>;
@@ -56,9 +56,9 @@ function ShowingRow({ showing: s }: { showing: Showing }) {
           aria-label="Showing status"
           value={s.status}
           disabled={pending}
-          onChange={(e) => startTransition(() => setShowingStatus(s.id, e.target.value))}
+          onChange={(e) => startTransition(() => setShowingStatus(s.id, e.target.value as ShowingStatus))}
         >
-          {STATUSES.map((st) => (
+          {SHOWING_STATUSES.map((st) => (
             <option key={st} value={st}>{st[0].toUpperCase() + st.slice(1)}</option>
           ))}
         </select>

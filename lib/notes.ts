@@ -2,17 +2,9 @@ import "server-only";
 import { createUserClient } from "./supabase/server";
 import { isoDay } from "./dates";
 import type { CurrentUser } from "./auth";
+import type { Note, TaskKind } from "./types";
 
-export type Note = {
-  id: number;
-  client_id: string;
-  author_id: string;
-  author_name: string;
-  author_role: "client" | "agent";
-  body: string;
-  created_at: string;
-  updated_at: string | null;
-};
+export type { Note };
 
 const COLUMNS = "id, client_id, author_id, author_name, author_role, body, created_at, updated_at";
 export { MAX_NOTE, checkBody } from "./note-rules";
@@ -60,7 +52,7 @@ export async function createNote(viewer: CurrentUser, clientId: string, body: st
     const preview = text.length > 80 ? `${text.slice(0, 80)}…` : text;
     await supabase.from("agent_tasks").insert({
       client_id: viewer.id,
-      kind: "client_note",
+      kind: "client_note" satisfies TaskKind,
       title: `Reply to ${viewer.fullName ?? viewer.email}: "${preview}"`,
       due_on: isoDay(0),
     });

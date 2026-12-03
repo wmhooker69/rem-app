@@ -3,12 +3,13 @@ import { cache } from "react";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createUserClient } from "./supabase/server";
+import type { Role } from "./types";
 
 export type CurrentUser = {
   id: string;
   email: string;
   fullName: string | null;
-  role: "client" | "agent";
+  role: Role;
 };
 
 /** True once the Supabase keys are in .env.local. */

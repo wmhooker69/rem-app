@@ -1,6 +1,6 @@
 import "server-only";
 import { createUserClient } from "./supabase/server";
-import type { SearchCriteria } from "./types";
+import type { AgentTask, Contact, Listing, SearchCriteria, ShowingRequest } from "./types";
 import { describeCriteria } from "./criteria-summary";
 
 export type ClientRow = {
@@ -72,15 +72,8 @@ export async function getClientRows(): Promise<ClientRow[]> {
   });
 }
 
-export type Task = {
-  id: number;
-  client_id: string;
-  kind: string;
-  title: string;
-  due_on: string;
-  done: boolean;
-  client: { full_name: string | null; email: string; phone: string | null } | null;
-};
+/** An agent task with the client's contact details. */
+export type Task = AgentTask & { client: Contact | null };
 
 export async function getTasks() {
   const supabase = await createUserClient();
@@ -103,15 +96,10 @@ export async function getTasks() {
   return { open: open.data ?? [], recentlyDone: done.data ?? [] };
 }
 
-export type Showing = {
-  id: number;
-  user_id: string;
-  preferred_times: string;
-  note: string | null;
-  status: string;
-  created_at: string;
-  client: { full_name: string | null; email: string; phone: string | null } | null;
-  listing: { address: string; city: string; price: number } | null;
+/** A showing request with the client and a short listing summary. */
+export type Showing = Omit<ShowingRequest, "listing_id"> & {
+  client: Contact | null;
+  listing: Pick<Listing, "address" | "city" | "price"> | null;
 };
 
 export async function getShowings() {
