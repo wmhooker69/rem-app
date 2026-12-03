@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { DeliveryStatus } from "@/lib/types";
 import type { HomesResponse } from "@/lib/homes";
 import { formatDay } from "@/lib/format";
@@ -24,6 +25,23 @@ type Props = HomesResponse;
 /** Shows the server-rendered list; the tabs just filter it in the browser. */
 export function HomeBoard({ homes, showingRequestedListingIds }: Props) {
   const [tab, setTab] = useState<DeliveryStatus>("new");
+
+  // Nothing at all yet: one clear message instead of three empty tabs.
+  if (homes.length === 0) {
+    return (
+      <section className={styles.emptyAll} aria-labelledby="empty-title">
+        <span className={styles.emptyIcon} aria-hidden>⌂</span>
+        <h2 id="empty-title">No homes match your search yet</h2>
+        <p className="muted">
+          Marion checks for new listings every day and will send them here as soon as they
+          match. Widening your area, budget or size usually brings more homes.
+        </p>
+        <p>
+          <Link href="/criteria" className="btn">Edit my search</Link>
+        </p>
+      </section>
+    );
+  }
   const shown = homes.filter((d) => d.status === tab);
 
   // Group by the day each batch arrived, newest first.
@@ -49,7 +67,7 @@ export function HomeBoard({ homes, showingRequestedListingIds }: Props) {
       </div>
 
       <div role="tabpanel">
-        {shown.length === 0 && <p className="muted">{EMPTY[tab]}</p>}
+        {shown.length === 0 && <p className={styles.emptyTab}>{EMPTY[tab]}</p>}
         {days.map((day, i) => (
           <div key={day} className={styles.day}>
             {tab === "new" && (

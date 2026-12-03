@@ -10,6 +10,7 @@ import type { HomesResponse } from "@/lib/homes";
 import { SetupNotice } from "@/components/SetupNotice";
 import { PauseToggle } from "./PauseToggle";
 import { HomeBoard } from "./HomeBoard";
+import DashboardLoading from "./loading";
 import styles from "./dashboard.module.css";
 
 export const metadata: Metadata = { title: "My homes · REM" };
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "My homes · REM" };
 export default function DashboardPage() {
   return (
     <div className="container">
-      <Suspense fallback={<p className="muted">Loading your homes…</p>}>
+      <Suspense fallback={<DashboardLoading />}>
         <Dashboard />
       </Suspense>
     </div>
@@ -37,8 +38,9 @@ async function getHomes(): Promise<HomesResponse> {
     headers: { cookie: h.get("cookie") ?? "" },
     cache: "no-store",
   });
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.error ?? `Couldn't load your homes (status ${res.status})`);
+  // A wrong address returns an HTML error page, not JSON, so don't assume JSON.
+  const body = await res.json().catch(() => null);
+  if (!res.ok || !body) throw new Error(body?.error ?? `Couldn't load your homes (status ${res.status})`);
   return body as HomesResponse;
 }
 
