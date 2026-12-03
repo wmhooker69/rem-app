@@ -12,8 +12,13 @@
   display: block;
   width: 100%;
   max-width: 1672px;
-  height: auto;
-  aspect-ratio: 1672 / 706;
+  /* The shorter of: the 25%-cropped photo at this width, or the screen
+     height minus ~320px for the header, headline and buttons, so those
+     show without scrolling. Never below 280px. */
+  height: min(
+    calc(min(100vw, 1672px) * 706 / 1672),
+    max(280px, calc(100svh - 320px))
+  );
   object-fit: cover;
   object-position: center 25%;
 }
