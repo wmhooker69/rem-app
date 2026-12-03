@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,14 +11,12 @@ import styles from "./home.module.css";
 
 export const metadata: Metadata = { title: "Home details · Real Estate by Marion" };
 
-export default function HomePage({ params }: PageProps<"/homes/[id]">) {
+// loading.tsx shows while this loads; error.tsx shows if it fails.
+export default async function HomePage({ params }: PageProps<"/homes/[id]">) {
+  const { id } = await params;
   return (
     <div className="container">
-      <Suspense fallback={<p className="muted">Loading home…</p>}>
-        {params.then(({ id }) => (
-          <HomeDetails id={Number(id)} />
-        ))}
-      </Suspense>
+      <HomeDetails id={Number(id)} />
     </div>
   );
 }

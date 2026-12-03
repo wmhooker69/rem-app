@@ -47,15 +47,16 @@ export async function getHomeDetail(
   if (!Number.isSafeInteger(listingId) || listingId <= 0) return null;
   const supabase = await createUserClient();
 
-  const { data: listing } = await supabase
+  const { data: listing, error } = await supabase
     .from("listings")
     .select("*")
     .eq("id", listingId)
     .maybeSingle<Delivery["listing"]>();
+  if (error) throw new Error(`Couldn't load home ${listingId}: ${error.message}`);
   if (!listing) return null;
   if (viewer.role === "agent") return { listing, delivery: null, showing: null };
 
-  const [{ data: delivery }, { data: showing }] = await Promise.all([
+  const [{ data: delivery, error: deliveryError }, { data: showing }] = await Promise.all([
     supabase
       .from("deliveries")
       .select("id, status, delivered_on")
@@ -71,6 +72,7 @@ export async function getHomeDetail(
       .limit(1)
       .maybeSingle<NonNullable<HomeDetail["showing"]>>(),
   ]);
+  if (deliveryError) throw new Error(`Couldn't load home ${listingId}: ${deliveryError.message}`);
   if (!delivery) return null;
   return { listing, delivery, showing };
 }
