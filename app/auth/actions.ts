@@ -15,6 +15,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const missing = [];
   if (!fullName) missing.push("your name");
   if (!email) missing.push("email");
+  if (!isUsPhone(phone)) missing.push("a 10-digit phone number, like 910-555-0123");
   if (password.length < 8) missing.push("a password of at least 8 characters");
   if (missing.length) return { error: `Please add ${missing.join(", ")}.` };
 
@@ -34,6 +35,13 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   return {
     message: `Almost done! We sent a confirmation link to ${email}. Click it to finish creating your account.`,
   };
+}
+
+/** 10 digits, or 11 starting with 1; any spaces, dashes, dots or parentheses. */
+function isUsPhone(phone: string): boolean {
+  if (/[^\d\s().+-]/.test(phone)) return false;
+  const digits = phone.replace(/\D/g, "");
+  return digits.length === 10 || (digits.length === 11 && digits.startsWith("1"));
 }
 
 /** Logs in and sends each person to the right starting page. */

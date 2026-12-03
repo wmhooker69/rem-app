@@ -23,8 +23,8 @@ export function SignupForm() {
         <input id="email" name="email" type="email" autoComplete="email" required />
       </div>
       <div className="field">
-        <label htmlFor="phone">Phone <span className="muted">(optional)</span></label>
-        <input id="phone" name="phone" type="tel" autoComplete="tel" />
+        <label htmlFor="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" autoComplete="tel" required />
         <span className="hint">So Marion can call to set up showings.</span>
       </div>
       <div className="field">
