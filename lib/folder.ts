@@ -9,7 +9,7 @@ import { listNotes } from "./notes";
 export type FolderHome = {
   listing: Listing;
   status: DeliveryStatus | null;
-  showing: Pick<ShowingRequest, "status" | "preferred_times" | "note" | "created_at"> | null;
+  showing: Pick<ShowingRequest, "status" | "preferred_times" | "note" | "created_at" | "close_reason" | "response_note"> | null;
 };
 
 export type FolderTask = Pick<AgentTask, "id" | "kind" | "title" | "due_on">;
@@ -36,7 +36,7 @@ export async function getFolder(clientId: string) {
       .returns<Pick<Delivery, "status" | "listing">[]>(),
     supabase
       .from("showing_requests")
-      .select("status, preferred_times, note, created_at, listing:listings(*)")
+      .select("status, preferred_times, note, created_at, close_reason, response_note, listing:listings(*)")
       .eq("user_id", clientId)
       .order("created_at", { ascending: false })
       .returns<(NonNullable<FolderHome["showing"]> & { listing: Listing })[]>(),

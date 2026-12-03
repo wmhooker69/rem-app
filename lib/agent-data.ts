@@ -106,7 +106,7 @@ export async function getShowings() {
   const supabase = await createUserClient();
   const { data } = await supabase
     .from("showing_requests")
-    .select("id, user_id, preferred_times, note, status, created_at, client:profiles(full_name, email, phone), listing:listings(address, city, price)")
+    .select("id, user_id, preferred_times, note, status, created_at, close_reason, response_note, responded_at, client:profiles(full_name, email, phone), listing:listings(address, city, price)")
     .order("created_at", { ascending: false })
     .returns<Showing[]>();
   return data ?? [];

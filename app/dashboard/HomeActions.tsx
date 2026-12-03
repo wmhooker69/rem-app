@@ -2,6 +2,8 @@
 
 import { useActionState, useState, useTransition } from "react";
 import type { DeliveryStatus } from "@/lib/types";
+import type { ShowingSummary } from "@/lib/homes";
+import { OPEN_SHOWING, showingBadge } from "@/lib/showing-rules";
 import { requestShowing, setDeliveryStatus, type ShowingState } from "./actions";
 import styles from "./dashboard.module.css";
 
@@ -10,11 +12,15 @@ type Props = {
   listingId: number;
   address: string;
   status: DeliveryStatus;
-  showingRequested: boolean;
+  /** The latest showing request for this home, if any. */
+  showing: ShowingSummary | null;
 };
 
 /** Favorite / Remove / Restore / Request showing, used on cards and the detail page. */
-export function HomeActions({ deliveryId, listingId, address, status, showingRequested }: Props) {
+export function HomeActions({ deliveryId, listingId, address, status, showing }: Props) {
+  const showingRequested = showing !== null;
+  // Denied or cancelled by Marion (home sold, removed, or listing cancelled).
+  const showingClosed = showing?.status === "declined" || showing?.status === "cancelled";
   const [pending, startTransition] = useTransition();
   const [asking, setAsking] = useState(false);
 
@@ -46,7 +52,10 @@ export function HomeActions({ deliveryId, listingId, address, status, showingReq
 
         {status !== "removed" &&
           (showingRequested ? (
-            <span className={styles.requested}>✓ Showing requested</span>
+            <span className={showingClosed ? styles.showingClosed : styles.requested}>
+              {OPEN_SHOWING.includes(showing.status) || showing.status === "completed" ? "✓ " : ""}
+              {showingBadge(showing)}
+            </span>
           ) : (
             !asking && (
               <button className="btn" onClick={() => setAsking(true)}>

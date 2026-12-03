@@ -137,3 +137,53 @@
     grid-column: 2;
   }
 }
+
+/* ---------- Denying or cancelling a showing ---------- */
+.statusCell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.closed {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.closePanel {
+  background: #fbf7ef;
+}
+
+.closeForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  max-width: 760px;
+  padding: var(--s1) 0;
+}
+
+.closeFields {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(260px, 2fr);
+  gap: var(--s2);
+}
+
+.preview {
+  padding: var(--s2);
+  border-left: 4px solid var(--accent);
+  background: var(--card);
+  border-radius: var(--radius);
+  white-space: pre-line;
+}
+
+.closeButtons {
+  display: flex;
+  gap: var(--s1);
+}
+
+@media (max-width: 640px) {
+  .closeFields {
+    grid-template-columns: 1fr;
+  }
+}

@@ -10,6 +10,7 @@ import { SetupNotice } from "@/components/SetupNotice";
 import { HomeActions } from "@/app/dashboard/HomeActions";
 import styles from "./home.module.css";
 import type { ShowingStatus } from "@/lib/types";
+import { CLOSE_REASON_MESSAGE } from "@/lib/showing-rules";
 
 /**
  * A unique title, description and link preview for each home. Reads only
@@ -45,7 +46,8 @@ const SHOWING_LABEL: Record<ShowingStatus, string> = {
   requested: "Showing requested. Marion will be in touch to confirm.",
   scheduled: "Showing scheduled.",
   completed: "You've toured this home.",
-  cancelled: "Showing cancelled.",
+  declined: "Marion couldn't set up this showing.",
+  cancelled: "Marion cancelled this showing.",
 };
 
 async function HomeDetails({ id }: { id: number }) {
@@ -105,7 +107,15 @@ async function HomeDetails({ id }: { id: number }) {
 
           {showing && (
             <p className="notice small">
-              {SHOWING_LABEL[showing.status]} You asked for: {showing.preferred_times}
+              {SHOWING_LABEL[showing.status]}{" "}
+              {showing.close_reason ? (
+                <>
+                  <strong>{CLOSE_REASON_MESSAGE[showing.close_reason]}</strong>
+                  {showing.response_note && <><br />Marion: “{showing.response_note}”</>}
+                </>
+              ) : (
+                <>You asked for: {showing.preferred_times}</>
+              )}
             </p>
           )}
 
@@ -115,7 +125,7 @@ async function HomeDetails({ id }: { id: number }) {
               listingId={l.id}
               address={l.address}
               status={delivery.status}
-              showingRequested={showing !== null}
+              showing={showing}
             />
           )}
         </div>

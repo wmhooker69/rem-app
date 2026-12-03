@@ -84,8 +84,12 @@ export type Delivery = {
 /** Contact details from profiles, as joined into agent views. */
 export type Contact = { full_name: string | null; email: string; phone: string | null };
 
-export const SHOWING_STATUSES = ["requested", "scheduled", "completed", "cancelled"] as const;
+export const SHOWING_STATUSES = ["requested", "scheduled", "completed", "declined", "cancelled"] as const;
 export type ShowingStatus = (typeof SHOWING_STATUSES)[number];
+
+/** Why Marion denied or cancelled a showing. */
+export const SHOWING_CLOSE_REASONS = ["home_removed", "home_sold", "listing_cancelled"] as const;
+export type ShowingCloseReason = (typeof SHOWING_CLOSE_REASONS)[number];
 
 /** showing_requests */
 export type ShowingRequest = {
@@ -96,6 +100,11 @@ export type ShowingRequest = {
   note: string | null;
   status: ShowingStatus;
   created_at: string;
+  /** Set when Marion denies or cancels; shown to the buyer. */
+  close_reason: ShowingCloseReason | null;
+  /** Marion's optional message with a denial or cancellation. */
+  response_note: string | null;
+  responded_at: string | null;
 };
 
 export const TASK_KINDS = ["new_client", "criteria_updated", "showing_request", "pushes_paused", "client_note", "home_added"] as const;

@@ -78,7 +78,8 @@
 .badge_requested,
 .badge_scheduled,
 .badge_completed,
-.badge_cancelled {
+.badge_cancelled,
+.badge_declined {
   font-size: 0.75rem;
   font-weight: 700;
   padding: 2px var(--s1);
@@ -90,7 +91,8 @@
 .badge_requested { background: #fbf1d6; color: var(--accent-deep); border: 1px solid var(--accent); }
 .badge_scheduled { background: var(--brand); color: var(--accent); }
 .badge_completed { background: #e2f1e8; color: var(--success); }
-.badge_cancelled { background: #f3e1dd; color: var(--danger); }
+.badge_cancelled,
+.badge_declined { background: #f3e1dd; color: var(--danger); }
 
 /* ---------- Search facts ---------- */
 .facts {

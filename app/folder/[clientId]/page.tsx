@@ -9,7 +9,7 @@ import { SetupNotice } from "@/components/SetupNotice";
 import { NoteForm } from "./NoteForm";
 import { NoteItem } from "./NoteItem";
 import styles from "./folder.module.css";
-import type { ShowingStatus } from "@/lib/types";
+import { CLOSE_REASON_MESSAGE, showingBadge } from "@/lib/showing-rules";
 
 export const metadata: Metadata = { title: "Client folder · Real Estate by Marion" };
 
@@ -25,12 +25,6 @@ export default function FolderPage({ params }: PageProps<"/folder/[clientId]">) 
   );
 }
 
-const SHOWING_LABEL: Record<ShowingStatus, string> = {
-  requested: "Showing requested",
-  scheduled: "Showing scheduled",
-  completed: "Toured",
-  cancelled: "Showing cancelled",
-};
 
 const dateOf = (iso: string) => formatDay(iso.slice(0, 10));
 
@@ -144,14 +138,20 @@ function HomeThumb({ home }: { home: FolderHome }) {
       <HousePhoto hue={l.photo_hue} label={`Illustration for ${l.address}`} />
       <div className={styles.homeBody}>
         <span className={showing ? styles[`badge_${showing.status}`] ?? styles.badge : styles.badgeFav}>
-          {showing ? SHOWING_LABEL[showing.status] ?? showing.status : "♥ Favorite"}
+          {showing ? showingBadge(showing) : "♥ Favorite"}
         </span>
         <p className={styles.price}>{priceOrNote(l)}</p>
         <p className="small"><Link href={`/homes/${l.id}`}><strong>{l.address}</strong></Link>, {l.city}</p>
         <p className="small muted">
           {homeFacts(l, "ac")}
         </p>
-        {showing && (
+        {showing?.close_reason && (
+          <p className="small">
+            {CLOSE_REASON_MESSAGE[showing.close_reason]}
+            {showing.response_note && <><br /><span className="muted">Marion:</span> {showing.response_note}</>}
+          </p>
+        )}
+        {showing && !showing.close_reason && (
           <p className="small">
             <span className="muted">Times:</span> {showing.preferred_times}
             {showing.note && <><br /><span className="muted">Note:</span> {showing.note}</>}

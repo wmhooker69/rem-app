@@ -135,6 +135,12 @@
   padding-top: var(--s2);
 }
 
+.showingClosed {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--danger);
+}
+
 .requested {
   font-size: var(--text-sm);
   font-weight: 600;

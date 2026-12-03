@@ -7,7 +7,7 @@ const noStore = { "Cache-Control": "private, no-store" };
  * GET /api/homes
  * The logged-in buyer's homes as JSON. The dashboard list reads from here.
  *
- * 200 { homes: [...], showingRequestedListingIds: [...] }
+ * 200 { homes: [...], showings: { [listingId]: { status, close_reason } } }
  * 401 { error } when nobody is logged in
  * 403 { error } for the agent account, which has no homes of its own
  */

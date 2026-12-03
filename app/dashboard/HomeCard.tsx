@@ -1,13 +1,14 @@
 import Link from "next/link";
 import type { Delivery } from "@/lib/types";
+import type { ShowingSummary } from "@/lib/homes";
 import { homeFacts, homePlace, priceOrNote } from "@/lib/format";
 import { HousePhoto } from "@/components/HousePhoto";
 import { HomeActions } from "./HomeActions";
 import styles from "./dashboard.module.css";
 
-type Props = { delivery: Delivery; showingRequested: boolean };
+type Props = { delivery: Delivery; showing: ShowingSummary | null };
 
-export function HomeCard({ delivery, showingRequested }: Props) {
+export function HomeCard({ delivery, showing }: Props) {
   const { listing: home } = delivery;
   const href = `/homes/${home.id}`;
 
@@ -42,7 +43,7 @@ export function HomeCard({ delivery, showingRequested }: Props) {
           listingId={home.id}
           address={home.address}
           status={delivery.status}
-          showingRequested={showingRequested}
+          showing={showing}
         />
       </div>
     </li>

@@ -23,7 +23,7 @@ const EMPTY: Record<DeliveryStatus, string> = {
 type Props = HomesResponse;
 
 /** Shows the server-rendered list; the tabs just filter it in the browser. */
-export function HomeBoard({ homes, showingRequestedListingIds }: Props) {
+export function HomeBoard({ homes, showings }: Props) {
   const [tab, setTab] = useState<DeliveryStatus>("new");
 
   // Nothing at all yet: one clear message instead of three empty tabs.
@@ -83,7 +83,7 @@ export function HomeBoard({ homes, showingRequestedListingIds }: Props) {
                   <HomeCard
                     key={d.id}
                     delivery={d}
-                    showingRequested={showingRequestedListingIds.includes(d.listing_id)}
+                    showing={showings[d.listing_id] ?? null}
                   />
                 ))}
             </ul>
