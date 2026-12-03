@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { saveCriteria, type CriteriaField, type CriteriaState } from "./actions";
 import { TIMEFRAMES, type SearchCriteria } from "@/lib/types";
 import { US_STATES } from "@/lib/states";
+import { FieldError } from "@/components/FieldError";
 import styles from "./criteria.module.css";
 
 /** state → city → neighborhoods, from the listings we have */
@@ -208,15 +209,5 @@ export function CriteriaForm({ initial, areas }: Props) {
         </button>
       </div>
     </form>
-  );
-}
-
-/** The message under a field; its id matches the field's aria-describedby. */
-function FieldError({ field, message }: { field: CriteriaField; message?: string }) {
-  if (!message) return null;
-  return (
-    <span id={`${field}-error`} className="field-error">
-      {message}
-    </span>
   );
 }

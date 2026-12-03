@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { signUp, type SignupField, type SignupState } from "../auth/actions";
+import { FieldError } from "@/components/FieldError";
 import styles from "@/components/AuthForm.module.css";
 
 export function SignupForm() {
@@ -64,14 +65,5 @@ export function SignupForm() {
         Already have an account? <Link href="/login">Log in</Link>
       </p>
     </form>
-  );
-}
-
-function FieldError({ field, message }: { field: SignupField; message?: string }) {
-  if (!message) return null;
-  return (
-    <span id={`${field}-error`} className="field-error">
-      {message}
-    </span>
   );
 }

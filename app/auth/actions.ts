@@ -24,7 +24,7 @@ export async function signUp(_prev: SignupState, formData: FormData): Promise<Si
   const fieldErrors: SignupState["fieldErrors"] = {};
   if (!fullName) fieldErrors.full_name = "Please add your name.";
   if (!email) fieldErrors.email = "Please add your email.";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fieldErrors.email = "That doesn't look like an email address, like name@example.com.";
+  else if (!isEmail(email)) fieldErrors.email = "That doesn't look like an email address, like name@example.com.";
   if (!phone) fieldErrors.phone = "Please add a phone number so Marion can reach you.";
   else if (!isUsPhone(phone)) fieldErrors.phone = "Use a 10-digit phone number, like 910-555-0123.";
   if (!password) fieldErrors.password = "Please choose a password.";
@@ -55,6 +55,10 @@ export async function signUp(_prev: SignupState, formData: FormData): Promise<Si
   };
 }
 
+function isEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 /** 10 digits, or 11 starting with 1; any spaces, dashes, dots or parentheses. */
 function isUsPhone(phone: string): boolean {
   if (/[^\d\s().+-]/.test(phone)) return false;
@@ -62,15 +66,38 @@ function isUsPhone(phone: string): boolean {
   return digits.length === 10 || (digits.length === 11 && digits.startsWith("1"));
 }
 
+export type LoginField = "email" | "password";
+
+export type LoginState = FormState & {
+  fieldErrors?: Partial<Record<LoginField, string>>;
+  /** The email, so it survives a failed attempt. The password is never sent back. */
+  values?: { email?: string };
+};
+
 /** Logs in and sends each person to the right starting page. */
-export async function logIn(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function logIn(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  if (!email || !password) return { error: "Please enter your email and password." };
+  const values = { email };
+
+  const fieldErrors: LoginState["fieldErrors"] = {};
+  if (!email) fieldErrors.email = "Please enter your email.";
+  else if (!isEmail(email)) fieldErrors.email = "That doesn't look like an email address, like name@example.com.";
+  if (!password) fieldErrors.password = "Please enter your password.";
+  if (Object.keys(fieldErrors).length) return { fieldErrors, values };
 
   const supabase = await createUserClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: "That email and password don't match. Please try again." };
+  if (error) {
+    if (error.code === "email_not_confirmed") {
+      return {
+        error: "Please confirm your email first: click the link we sent when you signed up.",
+        values,
+      };
+    }
+    // One message for both cases, so the form doesn't reveal which emails have accounts.
+    return { error: "That email and password don't match. Please try again.", values };
+  }
 
   const { data: profile } = await supabase
     .from("profiles")
