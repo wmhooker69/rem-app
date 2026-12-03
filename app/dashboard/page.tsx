@@ -1,10 +1,12 @@
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser, isConfigured } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 import type { SearchCriteria } from "@/lib/types";
+import type { HomesResponse } from "@/lib/homes";
 import { SetupNotice } from "@/components/SetupNotice";
 import { PauseToggle } from "./PauseToggle";
 import { HomeBoard } from "./HomeBoard";
@@ -20,6 +22,24 @@ export default function DashboardPage() {
       </Suspense>
     </div>
   );
+}
+
+/**
+ * Server-side call to our own GET /api/homes. A server has no "current page"
+ * to resolve "/api/homes" against, so the address is built from the request,
+ * and the login cookie is passed along so the API knows who is asking.
+ */
+async function getHomes(): Promise<HomesResponse> {
+  const h = await headers();
+  const host = h.get("host");
+  const protocol = h.get("x-forwarded-proto") ?? "http";
+  const res = await fetch(`${protocol}://${host}/api/homes`, {
+    headers: { cookie: h.get("cookie") ?? "" },
+    cache: "no-store",
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error ?? `Couldn't load your homes (status ${res.status})`);
+  return body as HomesResponse;
 }
 
 async function Dashboard() {
@@ -61,8 +81,8 @@ async function Dashboard() {
         </p>
       )}
 
-      {/* The home list loads itself from GET /api/homes. */}
-      <HomeBoard />
+      {/* Rendered on the server from GET /api/homes; the browser does no fetching. */}
+      <HomeBoard {...await getHomes()} />
     </>
   );
 }
