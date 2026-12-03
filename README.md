@@ -169,6 +169,9 @@ live site.
   values are refused.
 
 Test accounts are made up (`@example.com`), and anything a test creates is deleted afterwards.
+Marion's pages are checked with a temporary agent account (`rem-test-agent@example.com`) that is
+created for the check and deleted right after, so the real agent login is never used. That check
+only reads and sorts (no showings denied, tasks ticked or homes sent), so client data is unchanged.
 
 ## Security review
 
