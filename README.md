@@ -19,6 +19,8 @@ follow-up task list, so no lead or showing request slips through.
 | Home criteria form (city/state/neighborhood, sq ft, beds, baths, budget, land, timeframe), with errors shown beside each field | Follow-up tasks created automatically (new client, search changed, showing request, client note, paused) |
 | First 5 homes right away, then 5 new ones each morning; a new batch right away when the search changes | Showing requests with status (requested → scheduled → completed) |
 | Favorite · Remove · Restore · Request showing | Download the client list as CSV for Excel/Sheets |
+| **Add a home** they found: search Marion's listings by address, street, neighborhood or city, or type it in (address, city, state; the rest optional) | Told by a task when a client adds a home ("Look into…" for ones not in her listings) |
+| Sees Marion's answer on a showing: card, home page and folder show *declined/cancelled* with the reason | **Deny or cancel a showing** with a reason (home removed, home sold, listing cancelled) and an optional message; the client gets it as a folder note and by email |
 | A detail page for every home (`/homes/[id]`) | "Send today's homes now" button |
 | Pause / resume daily homes anytime | Opens any client's folder |
 | **Client folder** shared with Marion: home thumbnails, showings, and notes both sides can post, edit and delete | Private tasks the client never sees |
@@ -29,6 +31,11 @@ button. What was typed stays in the form, except passwords. Phone is required at
 be a 10-digit US number in any common format (`910-555-0123`, `(910) 555-0123`, `+1 910 555 0123`).
 A wrong email or password gives one general message, so the login page doesn't reveal which emails
 have accounts.
+
+**Homes a buyer adds** join their list like delivered ones (favorite, remove, showing, detail page,
+folder) with an *Added by you* badge. A typed-in home is private to that buyer and Marion: it's never
+matched to other buyers, never appears in search or the area lists, and gets no public link preview.
+Facts left blank show as "Not added".
 
 Every list has four distinct states: placeholder cards while loading, an error screen with
 **Try again** if loading fails, a clear empty state with a next step, and the normal list.
@@ -87,7 +94,7 @@ All routes need a logged-in user (the login cookie) and return JSON with `Cache-
 
 | Method | Route | Does | Success | Errors |
 | --- | --- | --- | --- | --- |
-| `GET` | `/api/homes` | The buyer's homes, newest batch first, plus which have showing requests. The dashboard renders this on the server. | `200` | `401` logged out · `403` agent |
+| `GET` | `/api/homes` | The buyer's homes, newest batch first, plus the latest showing for each (`showings: { [listingId]: { status, close_reason } }`). The dashboard renders this on the server. | `200` | `401` logged out · `403` agent |
 | `GET` | `/api/notes?clientId=…` | A folder's notes, newest first | `200` | `400` no clientId · `401` · `403` not your folder |
 | `POST` | `/api/notes` | Add a note. Body: `{ "clientId", "body" }` | `201` | `400` empty or over 2,000 characters · `401` · `403` |
 | `GET` | `/api/notes/[id]` | One note | `200` | `401` · `404` |
@@ -111,9 +118,10 @@ app/
   dashboard/               Buyer's homes and pause    → dashboard/actions.ts
     loading.tsx, error.tsx Loading and error screens
   homes/[id]/              Home detail page, with its own loading.tsx and error.tsx
+  homes/add/               Find a listing or type in a home → homes/add/actions.ts
     opengraph-image.tsx    Per-home link-preview image
   folder/[clientId]/       Client folder shared by buyer and Marion (notes use /api/notes)
-  agent/                   Marion's tasks, showings, clients → agent/actions.ts
+  agent/                   Marion's tasks, showings (deny/cancel), clients → agent/actions.ts
   agent/export/route.ts    CSV download
   api/homes/route.ts       GET the buyer's homes
   api/notes/               Notes CRUD (route.ts and [id]/route.ts)
@@ -124,6 +132,8 @@ lib/
   homes.ts                 A buyer's homes and one home's details
   listing-preview.ts       Public facts for link previews (cached for an hour)
   notes.ts, note-rules.ts  Note reads and writes; rules shared by browser and API
+  showing-rules.ts         Showing statuses, deny/cancel reasons and the message the client gets
+  format.ts                Prices, facts and places (handles facts a buyer left blank)
   folder.ts                Everything in a client folder
   batch.ts                 Picks and delivers 5 homes per client
   agent-data.ts            Builds the client spreadsheet rows
@@ -142,7 +152,10 @@ clicks and typing, and no page uses `useEffect` to load data.
 ### Who can see what
 Every table uses Row Level Security, so buyers can only read and change their own rows, and only
 the agent can see everyone. New deliveries are created only by the server. Notes can be edited or
-deleted only by their author; the database checks this too, not just the API.
+deleted only by their author; the database checks this too, not just the API. Buyers add homes only
+through two checked database functions (`add_listing_to_my_homes`, `add_my_own_home`); they still
+can't write to the listings or deliveries tables directly. Only the agent can deny or cancel a
+showing, and only with one of the three reasons.
 
 ### XSS and raw HTML
 Buyers type text that other people later see (names, phone numbers, search areas, folder notes),

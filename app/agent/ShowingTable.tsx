@@ -4,7 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import Link from "next/link";
 import type { Showing } from "@/lib/agent-data";
 import { SHOWING_CLOSE_REASONS, type ShowingCloseReason, type ShowingStatus } from "@/lib/types";
-import { formatDay, priceOrNote } from "@/lib/format";
+import { formatDay, homePlace, priceOrNote } from "@/lib/format";
 import {
   CLOSE_REASON_LABEL,
   OPEN_SHOWING,
@@ -122,8 +122,11 @@ function CloseShowingForm({
   );
   const [reason, setReason] = useState<ShowingCloseReason | "">("");
   const [note, setNote] = useState("");
+  // The "choose a reason" error goes away as soon as one is picked.
+  const reasonError = reason ? undefined : state.reasonError;
   const id = (f: string) => `${f}-${s.id}`;
-  const place = s.listing ? `${s.listing.address}, ${s.listing.city}` : "this home";
+  // Same wording the server sends, so the preview is exactly what the client gets.
+  const place = s.listing ? `${s.listing.address}, ${homePlace(s.listing, ", ")}` : "this home";
   const verb = next === "declined" ? "Deny" : "Cancel";
 
   return (
@@ -140,14 +143,14 @@ function CloseShowingForm({
             value={reason}
             onChange={(e) => setReason(e.target.value as ShowingCloseReason | "")}
             required
-            {...(state.reasonError ? { "aria-invalid": true, "aria-describedby": `${id("reason")}-error` } : {})}
+            {...(reasonError ? { "aria-invalid": true, "aria-describedby": `${id("reason")}-error` } : {})}
           >
             <option value="">Choose a reason…</option>
             {SHOWING_CLOSE_REASONS.map((r) => (
               <option key={r} value={r}>{CLOSE_REASON_LABEL[r]}</option>
             ))}
           </select>
-          <FieldError field={id("reason")} message={state.reasonError} />
+          <FieldError field={id("reason")} message={reasonError} />
         </div>
         <div className="field">
           <label htmlFor={id("response_note")}>Message to the client <span className="muted">(optional)</span></label>

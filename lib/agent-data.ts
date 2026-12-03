@@ -99,14 +99,14 @@ export async function getTasks() {
 /** A showing request with the client and a short listing summary. */
 export type Showing = Omit<ShowingRequest, "listing_id"> & {
   client: Contact | null;
-  listing: Pick<Listing, "address" | "city" | "price"> | null;
+  listing: Pick<Listing, "address" | "city" | "state" | "neighborhood" | "price"> | null;
 };
 
 export async function getShowings() {
   const supabase = await createUserClient();
   const { data } = await supabase
     .from("showing_requests")
-    .select("id, user_id, preferred_times, note, status, created_at, close_reason, response_note, responded_at, client:profiles(full_name, email, phone), listing:listings(address, city, price)")
+    .select("id, user_id, preferred_times, note, status, created_at, close_reason, response_note, responded_at, client:profiles(full_name, email, phone), listing:listings(address, city, state, neighborhood, price)")
     .order("created_at", { ascending: false })
     .returns<Showing[]>();
   return data ?? [];
