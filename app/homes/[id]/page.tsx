@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isConfigured, requireUser } from "@/lib/auth";
 import { getHomeDetail } from "@/lib/homes";
+import { getListingPreview } from "@/lib/listing-preview";
 import { formatDay, formatPrice } from "@/lib/format";
 import { HousePhoto } from "@/components/HousePhoto";
 import { SetupNotice } from "@/components/SetupNotice";
@@ -10,7 +11,25 @@ import { HomeActions } from "@/app/dashboard/HomeActions";
 import styles from "./home.module.css";
 import type { ShowingStatus } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Home details · Real Estate by Marion" };
+/**
+ * A unique title, description and link preview for each home. Reads only
+ * public listing facts, so it works for logged-out link previewers too;
+ * the image comes from ./opengraph-image.tsx.
+ */
+export async function generateMetadata({ params }: PageProps<"/homes/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const home = await getListingPreview(Number(id));
+  if (!home) return { title: "Home details · Real Estate by Marion" };
+
+  const title = `${home.address}, ${home.city} · ${formatPrice(home.price)}`;
+  const description = `${home.bedrooms} bd · ${home.bathrooms} ba · ${home.sqft.toLocaleString("en-US")} sq ft · ${home.lot_acres} acres in ${home.neighborhood}, ${home.city}, ${home.state}. Shared from Real Estate by Marion.`;
+  return {
+    title: `${title} · Real Estate by Marion`,
+    description,
+    openGraph: { title, description, type: "website", url: `/homes/${home.id}`, siteName: "Real Estate by Marion" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 // loading.tsx shows while this loads; error.tsx shows if it fails.
 export default async function HomePage({ params }: PageProps<"/homes/[id]">) {

@@ -320,3 +320,24 @@ create policy "authors edit own notes" on public.folder_notes
 drop policy if exists "authors delete own notes" on public.folder_notes;
 create policy "authors delete own notes" on public.folder_notes
   for delete using (author_id = auth.uid());
+
+-- =============================================================
+-- Link previews (OpenGraph): public facts about one active listing
+-- =============================================================
+-- Link previewers (iMessage, Slack, Facebook) aren't logged in, so they
+-- can't read listings. This returns only the marketing facts a public
+-- listing shows anyway, for active listings only, and nothing about buyers.
+create or replace function public.listing_preview(p_listing_id bigint)
+returns table (
+  id bigint, address text, city text, state text, neighborhood text,
+  price integer, bedrooms integer, bathrooms numeric, sqft integer,
+  lot_acres numeric, photo_hue integer
+)
+language sql stable security definer set search_path = public as $$
+  select l.id, l.address, l.city, l.state, l.neighborhood,
+         l.price, l.bedrooms, l.bathrooms, l.sqft, l.lot_acres, l.photo_hue
+  from public.listings l
+  where l.id = p_listing_id and l.status = 'active';
+$$;
+revoke execute on function public.listing_preview(bigint) from public;
+grant execute on function public.listing_preview(bigint) to anon, authenticated;

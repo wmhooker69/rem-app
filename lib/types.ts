@@ -114,3 +114,9 @@ export type Note = {
   created_at: string;
   updated_at: string | null;
 };
+
+/** What a link preview may show about a listing (from listing_preview()). */
+export type ListingPreview = Pick<
+  Listing,
+  "id" | "address" | "city" | "state" | "neighborhood" | "price" | "bedrooms" | "bathrooms" | "sqft" | "lot_acres" | "photo_hue"
+>;

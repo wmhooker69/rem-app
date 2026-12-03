@@ -8,6 +8,8 @@ const script = Great_Vibes({ variable: "--font-script", weight: "400", subsets: 
 const body = Inter({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  // Makes OpenGraph image and page URLs absolute, as link previewers need.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "Real Estate by Marion · Marion Hooker",
   description:
     "Marion Hooker, real estate consultant and luxury home specialist serving Fayetteville, NC. Tell Marion what home you want and get 5 matching homes a day.",
