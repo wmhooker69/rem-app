@@ -302,3 +302,21 @@ create policy "write in own folder or agent" on public.folder_notes
 alter table public.agent_tasks drop constraint if exists agent_tasks_kind_check;
 alter table public.agent_tasks add constraint agent_tasks_kind_check
   check (kind in ('new_client', 'criteria_updated', 'showing_request', 'pushes_paused', 'client_note'));
+
+-- =============================================================
+-- Editing and deleting folder notes (authors only)
+-- =============================================================
+alter table public.folder_notes add column if not exists updated_at timestamptz;
+
+-- Only the text can change; who wrote it and whose folder it's in are fixed.
+revoke update on public.folder_notes from authenticated;
+grant update (body, updated_at) on public.folder_notes to authenticated;
+grant delete on public.folder_notes to authenticated;
+
+drop policy if exists "authors edit own notes" on public.folder_notes;
+create policy "authors edit own notes" on public.folder_notes
+  for update using (author_id = auth.uid()) with check (author_id = auth.uid());
+
+drop policy if exists "authors delete own notes" on public.folder_notes;
+create policy "authors delete own notes" on public.folder_notes
+  for delete using (author_id = auth.uid());
