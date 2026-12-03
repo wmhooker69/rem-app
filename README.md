@@ -15,13 +15,20 @@ follow-up task list, so no lead or showing request slips through.
 
 | Buyer | Marion (agent) |
 | --- | --- |
-| Free sign-up with email confirmation | Sortable client table: criteria, timeframe, activity |
+| Free sign-up (name, email, phone, password) with email confirmation | Sortable client table: criteria, timeframe, activity |
 | Home criteria form (city/state/neighborhood, sq ft, beds, baths, budget, land, timeframe), with errors shown beside each field | Follow-up tasks created automatically (new client, search changed, showing request, client note, paused) |
 | First 5 homes right away, then 5 new ones each morning; a new batch right away when the search changes | Showing requests with status (requested → scheduled → completed) |
 | Favorite · Remove · Restore · Request showing | Download the client list as CSV for Excel/Sheets |
 | A detail page for every home (`/homes/[id]`) | "Send today's homes now" button |
 | Pause / resume daily homes anytime | Opens any client's folder |
 | **Client folder** shared with Marion: home thumbnails, showings, and notes both sides can post, edit and delete | Private tasks the client never sees |
+
+Sign-up, login and the criteria form check every field on the server and show the problem right
+under that field (red border, ⚠ message, linked for screen readers), with a short summary by the
+button. What was typed stays in the form, except passwords. Phone is required at sign-up and must
+be a 10-digit US number in any common format (`910-555-0123`, `(910) 555-0123`, `+1 910 555 0123`).
+A wrong email or password gives one general message, so the login page doesn't reveal which emails
+have accounts.
 
 Every list has four distinct states: placeholder cards while loading, an error screen with
 **Try again** if loading fails, a clear empty state with a next step, and the normal list.
@@ -98,7 +105,7 @@ app/
   page.tsx                 Landing page
   layout.tsx               Shared header and footer for every page
   not-found.tsx            Branded 404
-  signup/, login/          Account forms              → auth/actions.ts
+  signup/, login/          Account forms with inline errors → auth/actions.ts
   auth/confirm/route.ts    Email confirmation link
   criteria/                Home-criteria form         → criteria/actions.ts
   dashboard/               Buyer's homes and pause    → dashboard/actions.ts
@@ -111,7 +118,7 @@ app/
   api/homes/route.ts       GET the buyer's homes
   api/notes/               Notes CRUD (route.ts and [id]/route.ts)
   api/cron/daily-batch/    Daily job endpoint
-components/                Header, house pictures, setup notice
+components/                Header, house pictures, setup notice, FieldError (inline form errors)
 lib/
   auth.ts                  Who's logged in; requireUser / requireAgent
   homes.ts                 A buyer's homes and one home's details
