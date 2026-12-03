@@ -28,9 +28,9 @@ follow-up task list, so no lead or showing request slips through.
 Sign-up, login, the criteria form, the add-a-home form and Marion's deny/cancel form check every
 field on the server and show the problem right under that field (red border, ⚠ message, linked
 for screen readers), with a short summary by the button. What was typed stays in the form, except
-passwords. Phone is required at sign-up and must be a 10-digit US number in any common format (`910-555-0123`, `(910) 555-0123`, `+1 910 555 0123`).
-A wrong email or password gives one general message, so the login page doesn't reveal which emails
-have accounts.
+passwords. Phone is required at sign-up and must be a 10-digit US number in any common format
+(`910-555-0123`, `(910) 555-0123`, `+1 910 555 0123`). A wrong email or password gives one general
+message, so the login page doesn't reveal which emails have accounts.
 
 **Homes a buyer adds** join their list like delivered ones (favorite, remove, showing, detail page,
 folder) with an *Added by you* badge. A typed-in home is private to that buyer and Marion: it's never
