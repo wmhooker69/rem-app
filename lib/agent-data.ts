@@ -1,6 +1,7 @@
 import "server-only";
 import { createUserClient } from "./supabase/server";
-import { TIMEFRAMES, type SearchCriteria } from "./types";
+import type { SearchCriteria } from "./types";
+import { describeCriteria } from "./criteria-summary";
 
 export type ClientRow = {
   id: string;
@@ -22,11 +23,6 @@ export type ClientRow = {
   showings: number;
   openTasks: number;
 };
-
-const range = (lo: number | null, hi: number | null, fmt: (n: number) => string = String) =>
-  lo == null && hi == null ? "Any" : lo == null ? `Up to ${fmt(hi!)}` : hi == null ? `${fmt(lo)}+` : `${fmt(lo)}–${fmt(hi)}`;
-
-const money = (n: number) => `$${Math.round(n / 1000)}k`;
 
 /**
  * One row per client: who they are, what they want, and how they're engaging.
@@ -58,20 +54,14 @@ export async function getClientRows(): Promise<ClientRow[]> {
 
   return (profiles.data ?? []).map((p) => {
     const c = byUser.get(p.id);
-    const places = c ? [...c.neighborhoods, ...c.cities] : [];
+    const blank = { timeframe: "", area: "", bedrooms: "", bathrooms: "", sqft: "", budget: "", land: "" };
     return {
       id: p.id,
       name: p.full_name ?? "",
       email: p.email,
       phone: p.phone ?? "",
       joined: p.created_at.slice(0, 10),
-      timeframe: c ? (TIMEFRAMES.find((t) => t.value === c.timeframe)?.label ?? c.timeframe) : "",
-      area: c ? `${places.length ? places.join(", ") + ", " : "Anywhere in "}${c.state}` : "",
-      bedrooms: c?.min_bedrooms != null ? `${c.min_bedrooms}+` : c ? "Any" : "",
-      bathrooms: c?.min_bathrooms != null ? `${c.min_bathrooms}+` : c ? "Any" : "",
-      sqft: c ? range(c.min_sqft, c.max_sqft, (n) => n.toLocaleString()) : "",
-      budget: c ? range(c.min_price, c.max_price, money) : "",
-      land: c ? range(c.min_lot_acres, c.max_lot_acres, (n) => `${n} ac`) : "",
+      ...(c ? describeCriteria(c) : blank),
       pushes: !c ? "No search yet" : c.pushes_paused ? "Paused" : "On",
       sent: sent.get(p.id) ?? 0,
       favorites: favs.get(p.id) ?? 0,
@@ -84,6 +74,7 @@ export async function getClientRows(): Promise<ClientRow[]> {
 
 export type Task = {
   id: number;
+  client_id: string;
   kind: string;
   title: string;
   due_on: string;
@@ -96,14 +87,14 @@ export async function getTasks() {
   const [open, done] = await Promise.all([
     supabase
       .from("agent_tasks")
-      .select("id, kind, title, due_on, done, client:profiles(full_name, email, phone)")
+      .select("id, client_id, kind, title, due_on, done, client:profiles(full_name, email, phone)")
       .eq("done", false)
       .order("due_on")
       .order("id")
       .returns<Task[]>(),
     supabase
       .from("agent_tasks")
-      .select("id, kind, title, due_on, done, client:profiles(full_name, email, phone)")
+      .select("id, client_id, kind, title, due_on, done, client:profiles(full_name, email, phone)")
       .eq("done", true)
       .order("created_at", { ascending: false })
       .limit(10)
@@ -114,6 +105,7 @@ export async function getTasks() {
 
 export type Showing = {
   id: number;
+  user_id: string;
   preferred_times: string;
   note: string | null;
   status: string;
@@ -126,7 +118,7 @@ export async function getShowings() {
   const supabase = await createUserClient();
   const { data } = await supabase
     .from("showing_requests")
-    .select("id, preferred_times, note, status, created_at, client:profiles(full_name, email, phone), listing:listings(address, city, price)")
+    .select("id, user_id, preferred_times, note, status, created_at, client:profiles(full_name, email, phone), listing:listings(address, city, price)")
     .order("created_at", { ascending: false })
     .returns<Showing[]>();
   return data ?? [];

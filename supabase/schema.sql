@@ -109,7 +109,7 @@ create table if not exists public.agent_tasks (
   id          bigint generated always as identity primary key,
   client_id   uuid not null references public.profiles (id) on delete cascade,
   listing_id  bigint references public.listings (id) on delete set null,
-  kind        text not null check (kind in ('new_client', 'criteria_updated', 'showing_request', 'pushes_paused')),
+  kind        text not null,
   title       text not null,
   due_on      date not null default current_date,
   done        boolean not null default false,
@@ -260,3 +260,45 @@ $$;
 
 revoke execute on function public.my_match_counts() from public, anon;
 grant execute on function public.my_match_counts() to authenticated;
+
+-- =============================================================
+-- Client folders: shared follow-up notes between a client and Marion
+-- =============================================================
+create table if not exists public.folder_notes (
+  id           bigint generated always as identity primary key,
+  client_id    uuid not null references public.profiles (id) on delete cascade,
+  author_id    uuid not null references public.profiles (id) on delete cascade,
+  author_name  text not null,   -- stored so clients can see who wrote it
+  author_role  text not null check (author_role in ('client', 'agent')),
+  body         text not null check (length(body) between 1 and 2000),
+  created_at   timestamptz not null default now()
+);
+
+create index if not exists folder_notes_client_idx on public.folder_notes (client_id, created_at desc);
+
+alter table public.folder_notes enable row level security;
+
+grant select, insert on public.folder_notes to authenticated;
+grant all on public.folder_notes to service_role;
+grant usage on all sequences in schema public to authenticated;
+
+-- A client sees only their own folder; the agent sees every folder.
+drop policy if exists "read own folder or agent" on public.folder_notes;
+create policy "read own folder or agent" on public.folder_notes
+  for select using (client_id = auth.uid() or public.is_agent());
+
+-- Notes are always signed by the person writing them, with their real role.
+drop policy if exists "write in own folder or agent" on public.folder_notes;
+create policy "write in own folder or agent" on public.folder_notes
+  for insert with check (
+    author_id = auth.uid()
+    and (
+      (client_id = auth.uid() and author_role = 'client')
+      or (public.is_agent() and author_role = 'agent')
+    )
+  );
+
+-- Task types (kept here so re-running this file updates an existing table).
+alter table public.agent_tasks drop constraint if exists agent_tasks_kind_check;
+alter table public.agent_tasks add constraint agent_tasks_kind_check
+  check (kind in ('new_client', 'criteria_updated', 'showing_request', 'pushes_paused', 'client_note'));

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { ClientRow } from "@/lib/agent-data";
 import styles from "./agent.module.css";
 
@@ -68,9 +69,9 @@ export function ClientTable({ rows }: { rows: ClientRow[] }) {
                 <td key={c.key}>
                   {c.key === "name" ? (
                     <>
-                      {r.name || "—"}
+                      <Link href={`/folder/${r.id}`}><strong>{r.name || "—"}</strong></Link>
                       <br />
-                      <a className="small" href={`mailto:${r.email}`}>{r.email}</a>
+                      <a className="small muted" href={`mailto:${r.email}`}>{r.email}</a>
                     </>
                   ) : c.key === "pushes" ? (
                     <span className={r.pushes === "On" ? styles.on : styles.off}>{r.pushes}</span>

@@ -24,8 +24,10 @@ export function CriteriaForm({ initial, areas }: Props) {
 
   // Neighborhood choices follow the chosen cities.
   const hoodChoices = [...new Set(cities.flatMap((c) => cityOptions[c] ?? []))].sort();
-  const otherCities = (initial?.cities ?? []).filter((c) => !knownCities.includes(c));
-  const otherHoods = (initial?.neighborhoods ?? []).filter((h) => !hoodChoices.includes(h));
+  // Saved extras only belong to the saved state; switching state starts fresh.
+  const sameState = usState === initial?.state;
+  const otherCities = sameState ? (initial?.cities ?? []).filter((c) => !knownCities.includes(c)) : [];
+  const otherHoods = sameState ? (initial?.neighborhoods ?? []).filter((h) => !hoodChoices.includes(h)) : [];
 
   function toggle(list: string[], setList: (v: string[]) => void, value: string) {
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
@@ -75,6 +77,7 @@ export function CriteriaForm({ initial, areas }: Props) {
             </div>
           )}
           <input
+            key={`cities-${usState}`}
             name="cities"
             aria-label="Other cities"
             placeholder="Other cities, separated by commas"
@@ -104,6 +107,7 @@ export function CriteriaForm({ initial, areas }: Props) {
             <span className="hint">Pick a city above to see its neighborhoods.</span>
           )}
           <input
+            key={`hoods-${usState}`}
             name="neighborhoods"
             aria-label="Other neighborhoods"
             placeholder="Other neighborhoods, separated by commas"

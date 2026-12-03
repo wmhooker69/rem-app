@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import Link from "next/link";
 import type { Showing } from "@/lib/agent-data";
 import { formatPrice } from "@/lib/format";
 import { setShowingStatus } from "./actions";
@@ -38,7 +39,7 @@ function ShowingRow({ showing: s }: { showing: Showing }) {
   return (
     <tr aria-busy={pending}>
       <td>
-        {s.client?.full_name ?? s.client?.email}
+        <Link href={`/folder/${s.user_id}`}>{s.client?.full_name ?? s.client?.email}</Link>
         <br />
         <span className="small muted">{s.client?.phone ?? s.client?.email}</span>
       </td>

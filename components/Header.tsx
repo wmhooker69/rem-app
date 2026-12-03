@@ -41,6 +41,7 @@ async function UserNav() {
         <>
           <Link href="/dashboard">My homes</Link>
           <Link href="/criteria">My search</Link>
+          <Link href={`/folder/${user.id}`}>My folder</Link>
         </>
       )}
       <form action={logOut}>

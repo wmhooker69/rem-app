@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import Link from "next/link";
 import type { Task } from "@/lib/agent-data";
 import { formatDay } from "@/lib/format";
 import { isoDay } from "@/lib/dates";
@@ -12,6 +13,7 @@ const KIND_LABEL: Record<string, string> = {
   criteria_updated: "Search changed",
   showing_request: "Showing",
   pushes_paused: "Paused",
+  client_note: "Client note",
 };
 
 export function TaskList({ open, recentlyDone }: { open: Task[]; recentlyDone: Task[] }) {
@@ -57,6 +59,7 @@ function TaskItem({ task, overdue, dueToday }: { task: Task; overdue?: boolean; 
         <span className={styles.kind}>{KIND_LABEL[task.kind] ?? task.kind}</span> {task.title}
         {task.client && (
           <span className="small muted">
+            {" "}· <Link href={`/folder/${task.client_id}`}>Open folder</Link>
             {" "}· <a href={`mailto:${task.client.email}`}>{task.client.email}</a>
             {task.client.phone && <> · <a href={`tel:${task.client.phone}`}>{task.client.phone}</a></>}
           </span>
