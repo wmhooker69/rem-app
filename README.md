@@ -79,8 +79,33 @@ supabase/schema.sql        Tables, security rules, matching functions
 scripts/generate-listings.mjs  Regenerates the sample listings
 ```
 
-**Security:** every table uses Row Level Security, so buyers can only read and change their own
-rows, and only the agent can see everyone. New deliveries are created only by the server.
+## Security review
+
+### Who can see what
+Every table uses Row Level Security, so buyers can only read and change their own rows, and only
+the agent can see everyone. New deliveries are created only by the server. Notes can be edited or
+deleted only by their author; the database checks this too, not just the API.
+
+### XSS and raw HTML
+Buyers type text that other people later see (names, phone numbers, search areas, folder notes),
+so every place that text is displayed was checked.
+
+| Where text is shown | How it's protected |
+|---|---|
+| All pages (notes, names, addresses, agent tasks) | React escapes text before it reaches the page. The app never uses `dangerouslySetInnerHTML`, `innerHTML`, `eval` or `document.write` (checked with `grep`). |
+| `mailto:` and `tel:` links | The link type is fixed in code, so user text can't turn a link into `javascript:`. React 19 also blocks `javascript:` links. |
+| Daily email (`lib/email.ts`) | The one place we build HTML by hand. Every name and listing field goes through `escapeHtml` (`lib/html.ts`) first; prices and room counts are numbers. |
+| JSON APIs (`/api/homes`, `/api/notes`) | Sent as `application/json` with `Response.json`, so browsers never run them as a page. |
+| CSV export (`/agent/export`) | Cells starting with `=`, `+`, `-` or `@` get a leading `'`, so Excel or Sheets won't run them as formulas. Quotes are doubled. |
+| Redirects | Every redirect goes to a fixed path in the app; none come from the URL, so links can't bounce people to another site. |
+
+**Tested:** a note containing
+`<script>…alert(1)</script> <img src=x onerror="alert(2)"> <a href="javascript:alert(3)">click</a>`
+displays as plain text. No script ran, no alert appeared, and none of those tags exist on the page;
+the HTML the server sends contains `&lt;script&gt;`.
+
+**Not done yet:** a Content-Security-Policy header. It would add a second layer if a bug ever let
+HTML through, but it needs per-request nonces with Next.js, so it's left for later.
 
 ## Using real listings later
 Matching lives in one SQL function (`listing_matches` in `schema.sql`). To go live, load Marion's
