@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireUser, isConfigured } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
-import type { Delivery, SearchCriteria } from "@/lib/types";
+import type { SearchCriteria } from "@/lib/types";
 import { SetupNotice } from "@/components/SetupNotice";
 import { PauseToggle } from "./PauseToggle";
 import { HomeBoard } from "./HomeBoard";
@@ -35,17 +35,9 @@ async function Dashboard() {
     .maybeSingle<SearchCriteria>();
   if (!criteria) redirect("/criteria");
 
-  const [{ data: deliveries }, { data: showings }, { data: counts }] = await Promise.all([
-    supabase
-      .from("deliveries")
-      .select("id, listing_id, delivered_on, status, listing:listings(*)")
-      .eq("user_id", user.id)
-      .order("delivered_on", { ascending: false })
-      .order("id")
-      .returns<Delivery[]>(),
-    supabase.from("showing_requests").select("listing_id").eq("user_id", user.id),
-    supabase.rpc("my_match_counts").single<{ total: number; unsent: number }>(),
-  ]);
+  const { data: counts } = await supabase
+    .rpc("my_match_counts")
+    .single<{ total: number; unsent: number }>();
 
   const firstName = user.fullName?.split(" ")[0];
 
@@ -69,10 +61,8 @@ async function Dashboard() {
         </p>
       )}
 
-      <HomeBoard
-        deliveries={deliveries ?? []}
-        requestedListingIds={(showings ?? []).map((s) => s.listing_id)}
-      />
+      {/* The home list loads itself from GET /api/homes. */}
+      <HomeBoard />
     </>
   );
 }

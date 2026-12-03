@@ -7,15 +7,23 @@ import { HousePhoto } from "@/components/HousePhoto";
 import { requestShowing, setDeliveryStatus, type ShowingState } from "./actions";
 import styles from "./dashboard.module.css";
 
-type Props = { delivery: Delivery; showingRequested: boolean };
+type Props = {
+  delivery: Delivery;
+  showingRequested: boolean;
+  /** Reloads the list from the API after this card changes something. */
+  onChanged: () => Promise<void>;
+};
 
-export function HomeCard({ delivery, showingRequested }: Props) {
+export function HomeCard({ delivery, showingRequested, onChanged }: Props) {
   const { listing: home, status } = delivery;
   const [pending, startTransition] = useTransition();
   const [asking, setAsking] = useState(false);
 
   const change = (next: typeof status) =>
-    startTransition(() => setDeliveryStatus(delivery.id, next));
+    startTransition(async () => {
+      await setDeliveryStatus(delivery.id, next);
+      await onChanged();
+    });
 
   return (
     <li className={`card ${styles.home}`} aria-busy={pending}>
@@ -66,16 +74,28 @@ export function HomeCard({ delivery, showingRequested }: Props) {
         </div>
 
         {asking && !showingRequested && (
-          <ShowingForm delivery={delivery} onCancel={() => setAsking(false)} />
+          <ShowingForm delivery={delivery} onCancel={() => setAsking(false)} onSent={onChanged} />
         )}
       </div>
     </li>
   );
 }
 
-function ShowingForm({ delivery, onCancel }: { delivery: Delivery; onCancel: () => void }) {
-  const action = requestShowing.bind(null, delivery.id, delivery.listing_id, delivery.listing.address);
-  const [state, formAction, pending] = useActionState<ShowingState, FormData>(action, {});
+type ShowingFormProps = {
+  delivery: Delivery;
+  onCancel: () => void;
+  onSent: () => Promise<void>;
+};
+
+function ShowingForm({ delivery, onCancel, onSent }: ShowingFormProps) {
+  const [state, formAction, pending] = useActionState<ShowingState, FormData>(
+    async (prev, formData) => {
+      const result = await requestShowing(delivery.id, delivery.listing_id, delivery.listing.address, prev, formData);
+      if (result.done) await onSent();
+      return result;
+    },
+    {},
+  );
   const idBase = `showing-${delivery.id}`;
 
   return (

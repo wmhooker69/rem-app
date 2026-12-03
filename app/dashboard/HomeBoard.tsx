@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import type { Delivery, DeliveryStatus } from "@/lib/types";
+import { useCallback, useEffect, useState } from "react";
+import type { DeliveryStatus } from "@/lib/types";
+import type { HomesResponse } from "@/lib/homes";
 import { formatDay } from "@/lib/format";
 import { HomeCard } from "./HomeCard";
 import styles from "./dashboard.module.css";
@@ -18,11 +19,54 @@ const EMPTY: Record<DeliveryStatus, string> = {
   removed: "Homes you remove go here, in case you change your mind.",
 };
 
-type Props = { deliveries: Delivery[]; requestedListingIds: number[] };
+type Load =
+  | { state: "loading" }
+  | { state: "error"; message: string }
+  | { state: "ready"; data: HomesResponse };
 
-export function HomeBoard({ deliveries, requestedListingIds }: Props) {
+/** Asks the API for this buyer's homes. */
+async function fetchHomes(): Promise<Load> {
+  try {
+    const res = await fetch("/api/homes", { cache: "no-store" });
+    const body = await res.json();
+    if (!res.ok) return { state: "error", message: body.error ?? "Couldn't load your homes." };
+    return { state: "ready", data: body as HomesResponse };
+  } catch {
+    return { state: "error", message: "Couldn't reach the server. Check your connection and try again." };
+  }
+}
+
+export function HomeBoard() {
   const [tab, setTab] = useState<DeliveryStatus>("new");
-  const shown = deliveries.filter((d) => d.status === tab);
+  const [load, setLoad] = useState<Load>({ state: "loading" });
+
+  // Re-reads the list from GET /api/homes (on first load and after every change).
+  const reload = useCallback(async () => setLoad(await fetchHomes()), []);
+
+  useEffect(() => {
+    let active = true;
+    fetchHomes().then((result) => active && setLoad(result));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (load.state === "loading") {
+    return <p className={`muted ${styles.board}`} aria-live="polite">Loading your homes…</p>;
+  }
+  if (load.state === "error") {
+    return (
+      <div className={`notice ${styles.board}`} role="alert">
+        <p>{load.message}</p>
+        <button className="btn" onClick={() => { setLoad({ state: "loading" }); reload(); }}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  const { homes, showingRequestedListingIds } = load.data;
+  const shown = homes.filter((d) => d.status === tab);
 
   // Group by the day each batch arrived, newest first.
   const days = [...new Set(shown.map((d) => d.delivered_on))];
@@ -31,7 +75,7 @@ export function HomeBoard({ deliveries, requestedListingIds }: Props) {
     <section className={styles.board}>
       <div className={styles.tabs} role="tablist" aria-label="Your homes">
         {TABS.map((t) => {
-          const count = deliveries.filter((d) => d.status === t.status).length;
+          const count = homes.filter((d) => d.status === t.status).length;
           return (
             <button
               key={t.status}
@@ -62,7 +106,8 @@ export function HomeBoard({ deliveries, requestedListingIds }: Props) {
                   <HomeCard
                     key={d.id}
                     delivery={d}
-                    showingRequested={requestedListingIds.includes(d.listing_id)}
+                    showingRequested={showingRequestedListingIds.includes(d.listing_id)}
+                    onChanged={reload}
                   />
                 ))}
             </ul>
