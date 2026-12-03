@@ -1,0 +1,182 @@
+-- =============================================================
+-- REM · Real Estate by Marion · database schema
+-- Run once in Supabase → SQL Editor. Safe to re-run.
+-- =============================================================
+
+-- ---------- Profiles: one row per login ----------
+create table if not exists public.profiles (
+  id          uuid primary key references auth.users (id) on delete cascade,
+  email       text not null,
+  full_name   text,
+  phone       text,
+  role        text not null default 'client' check (role in ('client', 'agent')),
+  created_at  timestamptz not null default now()
+);
+
+-- Create a profile automatically whenever someone signs up.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, email, full_name, phone)
+  values (
+    new.id,
+    new.email,
+    new.raw_user_meta_data ->> 'full_name',
+    new.raw_user_meta_data ->> 'phone'
+  );
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- True when the logged-in user is Marion (or another agent).
+create or replace function public.is_agent()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.profiles where id = auth.uid() and role = 'agent'
+  );
+$$;
+
+-- ---------- What each client is looking for ----------
+create table if not exists public.search_criteria (
+  user_id          uuid primary key references public.profiles (id) on delete cascade,
+  state            text not null,                 -- 2-letter, e.g. PA
+  cities           text[] not null default '{}',  -- empty = any city in state
+  neighborhoods    text[] not null default '{}',  -- empty = any neighborhood
+  min_sqft         int,
+  max_sqft         int,
+  min_bedrooms     int,
+  min_bathrooms    numeric(3,1),
+  min_price        int,
+  max_price        int,
+  min_lot_acres    numeric(6,2),
+  max_lot_acres    numeric(6,2),
+  timeframe        text not null check (timeframe in ('asap', '1-3 months', '3-6 months', '6-12 months', '12+ months')),
+  pushes_paused    boolean not null default false,
+  updated_at       timestamptz not null default now()
+);
+
+-- ---------- Homes for sale (sample data for now) ----------
+create table if not exists public.listings (
+  id            bigint generated always as identity primary key,
+  address       text not null,
+  city          text not null,
+  state         text not null,
+  neighborhood  text not null,
+  price         int not null,
+  bedrooms      int not null,
+  bathrooms     numeric(3,1) not null,
+  sqft          int not null,
+  lot_acres     numeric(6,2) not null,
+  year_built    int not null,
+  description   text not null,
+  photo_hue     int not null default 180,  -- color for the placeholder picture
+  listed_on     date not null default current_date,
+  status        text not null default 'active' check (status in ('active', 'pending', 'sold'))
+);
+
+create index if not exists listings_search_idx on public.listings (state, city, price);
+
+-- ---------- Homes sent to a client (the daily batches) ----------
+create table if not exists public.deliveries (
+  id            bigint generated always as identity primary key,
+  user_id       uuid not null references public.profiles (id) on delete cascade,
+  listing_id    bigint not null references public.listings (id) on delete cascade,
+  delivered_on  date not null default current_date,
+  status        text not null default 'new' check (status in ('new', 'favorite', 'removed')),
+  unique (user_id, listing_id)       -- never send the same home twice
+);
+
+create index if not exists deliveries_user_idx on public.deliveries (user_id, delivered_on desc);
+
+-- ---------- Showing requests ----------
+create table if not exists public.showing_requests (
+  id              bigint generated always as identity primary key,
+  user_id         uuid not null references public.profiles (id) on delete cascade,
+  listing_id      bigint not null references public.listings (id) on delete cascade,
+  preferred_times text not null,
+  note            text,
+  status          text not null default 'requested' check (status in ('requested', 'scheduled', 'completed', 'cancelled')),
+  created_at      timestamptz not null default now()
+);
+
+-- ---------- Agent follow-up tasks ----------
+create table if not exists public.agent_tasks (
+  id          bigint generated always as identity primary key,
+  client_id   uuid not null references public.profiles (id) on delete cascade,
+  listing_id  bigint references public.listings (id) on delete set null,
+  kind        text not null check (kind in ('new_client', 'criteria_updated', 'showing_request', 'pushes_paused')),
+  title       text not null,
+  due_on      date not null default current_date,
+  done        boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+
+-- =============================================================
+-- Row Level Security: clients see only their own rows,
+-- the agent sees everything.
+-- =============================================================
+alter table public.profiles          enable row level security;
+alter table public.search_criteria   enable row level security;
+alter table public.listings          enable row level security;
+alter table public.deliveries        enable row level security;
+alter table public.showing_requests  enable row level security;
+alter table public.agent_tasks       enable row level security;
+
+drop policy if exists "own profile or agent" on public.profiles;
+create policy "own profile or agent" on public.profiles
+  for select using (id = auth.uid() or public.is_agent());
+
+-- No update policy on profiles: name and phone come from sign-up, and
+-- the agent role is set by hand in the SQL editor (see README).
+
+drop policy if exists "own criteria or agent" on public.search_criteria;
+create policy "own criteria or agent" on public.search_criteria
+  for select using (user_id = auth.uid() or public.is_agent());
+
+drop policy if exists "write own criteria" on public.search_criteria;
+create policy "write own criteria" on public.search_criteria
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists "logged-in users read listings" on public.listings;
+create policy "logged-in users read listings" on public.listings
+  for select to authenticated using (true);
+
+drop policy if exists "own deliveries or agent" on public.deliveries;
+create policy "own deliveries or agent" on public.deliveries
+  for select using (user_id = auth.uid() or public.is_agent());
+
+-- Clients may change the status (favorite/remove) of homes sent to them.
+-- New deliveries are created only by the server's daily batch.
+drop policy if exists "update own deliveries" on public.deliveries;
+create policy "update own deliveries" on public.deliveries
+  for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists "own showings or agent" on public.showing_requests;
+create policy "own showings or agent" on public.showing_requests
+  for select using (user_id = auth.uid() or public.is_agent());
+
+drop policy if exists "request own showings" on public.showing_requests;
+create policy "request own showings" on public.showing_requests
+  for insert with check (user_id = auth.uid());
+
+drop policy if exists "agent updates showings" on public.showing_requests;
+create policy "agent updates showings" on public.showing_requests
+  for update using (public.is_agent());
+
+-- Clients' actions create tasks for Marion; only Marion reads or edits them.
+drop policy if exists "clients create own tasks" on public.agent_tasks;
+create policy "clients create own tasks" on public.agent_tasks
+  for insert with check (client_id = auth.uid());
+
+drop policy if exists "agent reads tasks" on public.agent_tasks;
+create policy "agent reads tasks" on public.agent_tasks
+  for select using (public.is_agent());
+
+drop policy if exists "agent updates tasks" on public.agent_tasks;
+create policy "agent updates tasks" on public.agent_tasks
+  for update using (public.is_agent());
