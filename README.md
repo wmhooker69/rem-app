@@ -16,8 +16,8 @@ follow-up task list, so no lead or showing request slips through.
 | Buyer | Marion (agent) |
 | --- | --- |
 | Free sign-up (name, email, phone, password) with email confirmation | Sortable client table: criteria, timeframe, activity |
-| Home criteria form (city/state/neighborhood, sq ft, beds, baths, budget, land, timeframe), with errors shown beside each field | Follow-up tasks created automatically (new client, search changed, showing request, client note, paused) |
-| First 5 homes right away, then 5 new ones each morning; a new batch right away when the search changes | Showing requests with status (requested → scheduled → completed) |
+| Home criteria form (city/state/neighborhood, sq ft, beds, baths, budget, land, timeframe), with errors shown beside each field | Follow-up tasks created automatically (new client, search changed, showing request, client note, paused, home added) |
+| First 5 homes right away, then 5 new ones each morning; a new batch right away when the search changes | Showing requests with status (requested → scheduled → completed, or declined / cancelled with a reason) |
 | Favorite · Remove · Restore · Request showing | Download the client list as CSV for Excel/Sheets |
 | **Add a home** they found: search Marion's listings by address, street, neighborhood or city, or type it in (address, city, state; the rest optional) | Told by a task when a client adds a home ("Look into…" for ones not in her listings) |
 | Sees Marion's answer on a showing: card, home page and folder show *declined/cancelled* with the reason | **Deny or cancel a showing** with a reason (home removed, home sold, listing cancelled) and an optional message; the client gets it as a folder note and by email |
@@ -25,7 +25,7 @@ follow-up task list, so no lead or showing request slips through.
 | Pause / resume daily homes anytime | Opens any client's folder |
 | **Client folder** shared with Marion: home thumbnails, showings, and notes both sides can post, edit and delete | Private tasks the client never sees |
 
-Sign-up, login and the criteria form check every field on the server and show the problem right
+Sign-up, login, the criteria form, the add-a-home form and Marion's deny/cancel form check every field on the server and show the problem right
 under that field (red border, ⚠ message, linked for screen readers), with a short summary by the
 button. What was typed stays in the form, except passwords. Phone is required at sign-up and must
 be a 10-digit US number in any common format (`910-555-0123`, `(910) 555-0123`, `+1 910 555 0123`).
@@ -159,13 +159,14 @@ showing, and only with one of the three reasons.
 
 ### XSS and raw HTML
 Buyers type text that other people later see (names, phone numbers, search areas, folder notes),
-so every place that text is displayed was checked.
+so every place that text is displayed was checked. That now includes homes buyers type in themselves
+(address, city, neighborhood, note) and Marion's message when she denies or cancels a showing.
 
 | Where text is shown | How it's protected |
 |---|---|
 | All pages (notes, names, addresses, agent tasks) | React escapes text before it reaches the page. The app never uses `dangerouslySetInnerHTML`, `innerHTML`, `eval` or `document.write` (checked with `grep`). |
 | `mailto:` and `tel:` links | The link type is fixed in code, so user text can't turn a link into `javascript:`. React 19 also blocks `javascript:` links. |
-| Daily email (`lib/email.ts`) | The one place we build HTML by hand. Every name and listing field goes through `escapeHtml` (`lib/html.ts`) first; prices and room counts are numbers. |
+| Emails (`lib/email.ts`): daily homes and showing updates | The one place we build HTML by hand. Every name, listing field and Marion's message goes through `escapeHtml` (`lib/html.ts`) first; prices and room counts are numbers. |
 | JSON APIs (`/api/homes`, `/api/notes`) | Sent as `application/json` with `Response.json`, so browsers never run them as a page. |
 | CSV export (`/agent/export`) | Cells starting with `=`, `+`, `-` or `@` get a leading `'`, so Excel or Sheets won't run them as formulas. Quotes are doubled. |
 | Redirects | Every redirect goes to a fixed path in the app; none come from the URL, so links can't bounce people to another site. |
