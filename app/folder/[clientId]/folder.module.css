@@ -84,11 +84,11 @@
   padding: 2px var(--s1);
   border-radius: 999px;
   background: var(--brand-tint);
-  color: var(--brand);
+  color: var(--ink);
 }
 .badgeFav { background: var(--gold-shine); color: #111; }
 .badge_requested { background: #fbf1d6; color: var(--accent-deep); border: 1px solid var(--accent); }
-.badge_scheduled { background: var(--brand); color: #fff; }
+.badge_scheduled { background: var(--brand); color: var(--accent); }
 .badge_completed { background: #e2f1e8; color: var(--success); }
 .badge_cancelled { background: #f3e1dd; color: var(--danger); }
 
@@ -139,7 +139,7 @@
 }
 .fromClient {
   border-left-color: var(--brand);
-  background: var(--brand-tint);
+  background: #f1efea;
 }
 
 .noteMeta {

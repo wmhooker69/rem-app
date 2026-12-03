@@ -38,10 +38,10 @@
 .chip input {
   width: auto;
   min-height: 0;
-  accent-color: var(--brand);
+  accent-color: var(--accent-deep);
 }
 
 .chip:has(input:checked) {
-  border-color: var(--brand);
+  border-color: var(--accent);
   background: var(--brand-tint);
 }

@@ -23,11 +23,11 @@ export async function sendBatchEmail(to: string, name: string | null, homes: Lis
     to,
     subject: `${homes.length} new home${homes.length === 1 ? "" : "s"} picked for you`,
     html: `
-      <div style="font-family:Arial,sans-serif;color:#16223a;max-width:560px">
+      <div style="font-family:Arial,sans-serif;color:#1a1a1c;max-width:560px">
         <p>Hi ${name?.split(" ")[0] ?? "there"},</p>
         <p>Here are today's homes that match your search:</p>
         <ul style="padding-left:18px">${list}</ul>
-        <p><a href="${site}/dashboard" style="background:#1c2f52;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">See them and pick favorites</a></p>
+        <p><a href="${site}/dashboard" style="background:#0c0c0d;color:#d9aa2b;padding:10px 16px;border-radius:8px;text-decoration:none">See them and pick favorites</a></p>
         <p style="color:#5e6b6e;font-size:13px">Want a break? You can pause these anytime from <a href="${site}/dashboard">your dashboard</a>.</p>
         <p>— Marion</p>
       </div>`,

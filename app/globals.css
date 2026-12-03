@@ -4,18 +4,18 @@
    ========================================================== */
 :root {
   /* Colors */
-  --ink: #16223a;        /* text */
+  --ink: #1a1a1c;        /* text */
   --paper: #f7f3ec;      /* warm cream page background */
   --card: #ffffff;       /* surfaces */
-  --brand: #1c2f52;      /* twilight navy: buttons, links, header */
+  --brand: #0c0c0d;      /* black: buttons, header, footer */
   --accent: #d9aa2b;     /* rich gold, from Marion's banner */
   --accent-deep: #9c7410;/* gold text on light backgrounds */
   --gold-shine: linear-gradient(180deg, #f0cc5c 0%, #d9aa2b 55%, #b8891a 100%);
   --black: #0c0c0d;      /* header, footer and hero bands */
   --line: #e6dfd2;       /* borders (tint of paper) */
-  --muted: #5b6577;      /* secondary text (tint of ink) */
+  --muted: #6b655c;      /* secondary text (warm gray) */
   --danger: #a8402f;     /* errors */
-  --brand-tint: #e8ecf4; /* selected chips, labels */
+  --brand-tint: #f6ecd2; /* soft gold: selected chips, labels */
   --success: #2f7d55;    /* "on" states */
 
   /* Text sizes */
@@ -78,7 +78,9 @@ h2 { font-size: var(--text-lg); }
 h3 { font-size: var(--text-md); }
 
 a {
-  color: var(--brand);
+  color: var(--accent-deep);
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
 }
 
 :focus-visible {
@@ -129,14 +131,14 @@ a {
   border: 1px solid var(--brand);
   border-radius: var(--radius);
   background: var(--brand);
-  color: #fff;
+  color: var(--accent);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
 }
-.btn:hover { filter: brightness(1.15); }
+.btn:hover { border-color: var(--accent); filter: brightness(1.25); }
 
 .btn-gold {
   background: var(--gold-shine);
@@ -148,20 +150,24 @@ a {
 
 .btn-outline {
   background: transparent;
-  color: var(--brand);
+  border-color: var(--accent);
+  color: var(--ink);
 }
+.btn-outline:hover { background: var(--brand-tint); filter: none; }
 
 .btn-quiet {
   background: transparent;
   border-color: var(--line);
   color: var(--ink);
 }
+.btn-quiet:hover { border-color: var(--accent); filter: none; }
 
 .btn-danger {
   background: transparent;
   border-color: var(--danger);
   color: var(--danger);
 }
+.btn-danger:hover { border-color: var(--danger); filter: none; }
 
 /* ---------- Forms ---------- */
 .field {
