@@ -6,6 +6,8 @@ get up to 5 new matching homes by email and on their dashboard, where they can f
 request a showing, or pause the emails at any time. Marion gets a live client spreadsheet and a
 follow-up task list, so no lead or showing request slips through.
 
+**Live site:** https://rem-app-five.vercel.app
+
 > Listings are **sample data** (300 made-up homes around Fayetteville, NC) until Marion's MLS/IDX
 > feed is connected.
 
@@ -14,24 +16,33 @@ follow-up task list, so no lead or showing request slips through.
 | Buyer | Marion (agent) |
 | --- | --- |
 | Free sign-up with email confirmation | Sortable client table: criteria, timeframe, activity |
-| Home criteria form (city/state/neighborhood, sq ft, beds, baths, budget, land, timeframe) | Follow-up tasks created automatically (new client, search changed, showing request, paused) |
-| First 5 homes right away, then 5 new ones each morning | Showing requests with status (requested → scheduled → completed) |
+| Home criteria form (city/state/neighborhood, sq ft, beds, baths, budget, land, timeframe), with errors shown beside each field | Follow-up tasks created automatically (new client, search changed, showing request, client note, paused) |
+| First 5 homes right away, then 5 new ones each morning; a new batch right away when the search changes | Showing requests with status (requested → scheduled → completed) |
 | Favorite · Remove · Restore · Request showing | Download the client list as CSV for Excel/Sheets |
-| Pause / resume daily homes anytime | "Send today's homes now" button |
+| A detail page for every home (`/homes/[id]`) | "Send today's homes now" button |
+| Pause / resume daily homes anytime | Opens any client's folder |
+| **Client folder** shared with Marion: home thumbnails, showings, and notes both sides can post, edit and delete | Private tasks the client never sees |
+
+Every list has four distinct states: placeholder cards while loading, an error screen with
+**Try again** if loading fails, a clear empty state with a next step, and the normal list.
+Unknown pages get a branded 404.
 
 ## Built with
 
-Next.js 16 (App Router, Server Actions) · TypeScript · Supabase (Postgres, Auth, Row Level Security)
-· Resend (email) · Vercel Cron.
+Next.js 16 (App Router, Server Components, Server Actions, Route Handlers) · TypeScript ·
+Supabase (Postgres, Auth, Row Level Security) · Resend (email) · Vercel (hosting and Cron).
 
 ## Set it up
 
 ### 1. Supabase (database and logins)
 1. Create a free project at [supabase.com](https://supabase.com).
 2. **SQL Editor** → paste and run `supabase/schema.sql`, then `supabase/seed-listings.sql`.
+   `schema.sql` is safe to re-run after updates; `seed-listings.sql` replaces all listings and
+   the homes already sent.
 3. **Project Settings → API Keys**: copy the URL, the publishable key and a secret key.
-4. **Authentication → URL Configuration**: set *Site URL* to `http://localhost:3000` (your Vercel
-   URL later) and add `http://localhost:3000/auth/confirm` to *Redirect URLs*.
+4. **Authentication → URL Configuration**: set *Site URL* to your live address
+   (`https://rem-app-five.vercel.app`) and add to *Redirect URLs*:
+   `https://rem-app-five.vercel.app/**` and `http://localhost:3000/**`.
 
 ### 2. Environment
 ```bash
@@ -49,35 +60,67 @@ update public.profiles set role = 'agent' where email = 'marion@example.com';
 She'll land on **Clients & tasks** (`/agent`) when she logs in.
 
 ### 4. Deploy (Vercel)
-Import the repo in Vercel, add the same environment variables (with `NEXT_PUBLIC_SITE_URL` set to
-the live URL), and deploy. `vercel.json` runs the daily batch at 12:00 UTC (7 AM Eastern). Vercel
-sends `CRON_SECRET` automatically. To run it by hand:
+The repo is connected to Vercel, so every push to `main` deploys automatically. For a new copy:
+import the repo in Vercel, add the same environment variables (with `NEXT_PUBLIC_SITE_URL` set to
+the live URL), and deploy. `vercel.json` runs the daily batch at 12:00 UTC (7 AM Eastern), and
+Vercel sends `CRON_SECRET` automatically. To run it by hand:
 ```bash
-curl -H "Authorization: Bearer $CRON_SECRET" https://YOUR-SITE/api/cron/daily-batch
+curl -H "Authorization: Bearer $CRON_SECRET" https://rem-app-five.vercel.app/api/cron/daily-batch
 ```
+
+## API
+
+All routes need a logged-in user (the login cookie) and return JSON with `Cache-Control: private, no-store`.
+
+| Method | Route | Does | Success | Errors |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/homes` | The buyer's homes, newest batch first, plus which have showing requests. The dashboard renders this on the server. | `200` | `401` logged out · `403` agent |
+| `GET` | `/api/notes?clientId=…` | A folder's notes, newest first | `200` | `400` no clientId · `401` · `403` not your folder |
+| `POST` | `/api/notes` | Add a note. Body: `{ "clientId", "body" }` | `201` | `400` empty or over 2,000 characters · `401` · `403` |
+| `GET` | `/api/notes/[id]` | One note | `200` | `401` · `404` |
+| `PATCH` | `/api/notes/[id]` | Change a note's text (author only). Body: `{ "body" }` | `200` | `400` · `401` · `404` missing or not yours |
+| `DELETE` | `/api/notes/[id]` | Delete a note (author only) | `204` | `401` · `404` missing or not yours |
+| `GET` | `/api/cron/daily-batch` | Sends every active buyer's daily homes | `200` | `401` without `CRON_SECRET` |
+| `GET` | `/agent/export` | Client list as CSV (agent only) | `200` | `403` |
+
+A note that isn't yours returns `404`, the same as one that doesn't exist, so note ids can't be probed.
 
 ## How it's organized
 
 ```
 app/
   page.tsx                 Landing page
-  signup/, login/          Account forms        → auth/actions.ts
+  layout.tsx               Shared header and footer for every page
+  not-found.tsx            Branded 404
+  signup/, login/          Account forms              → auth/actions.ts
   auth/confirm/route.ts    Email confirmation link
-  criteria/                Home-criteria form   → criteria/actions.ts
-  dashboard/               Buyer's homes, pause → dashboard/actions.ts
+  criteria/                Home-criteria form         → criteria/actions.ts
+  dashboard/               Buyer's homes and pause    → dashboard/actions.ts
+    loading.tsx, error.tsx Loading and error screens
+  homes/[id]/              Home detail page, with its own loading.tsx and error.tsx
+  folder/[clientId]/       Client folder shared by buyer and Marion (notes use /api/notes)
   agent/                   Marion's tasks, showings, clients → agent/actions.ts
   agent/export/route.ts    CSV download
+  api/homes/route.ts       GET the buyer's homes
+  api/notes/               Notes CRUD (route.ts and [id]/route.ts)
   api/cron/daily-batch/    Daily job endpoint
+components/                Header, house pictures, setup notice
 lib/
   auth.ts                  Who's logged in; requireUser / requireAgent
+  homes.ts                 A buyer's homes and one home's details
+  notes.ts, note-rules.ts  Note reads and writes; rules shared by browser and API
+  folder.ts                Everything in a client folder
   batch.ts                 Picks and delivers 5 homes per client
   agent-data.ts            Builds the client spreadsheet rows
-  email.ts                 Daily email via Resend
+  email.ts, html.ts        Daily email via Resend; HTML escaping
   supabase/server.ts       Database clients (user and admin)
 proxy.ts                   Keeps the login session fresh
 supabase/schema.sql        Tables, security rules, matching functions
 scripts/generate-listings.mjs  Regenerates the sample listings
 ```
+
+Pages are Server Components that fetch on the server; small `"use client"` components handle only
+clicks and typing, and no page uses `useEffect` to load data.
 
 ## Security review
 
