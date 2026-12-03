@@ -24,10 +24,10 @@ export default function Home() {
       <section className={styles.banner}>
         <Image
           src={banner}
-          alt="Marion Hooker, Real Estate Consultant and Luxury Home Specialist. When you're ready to buy, sell or invest in real estate. Serving Fayetteville, NC."
+          alt="Marion Hooker, Real Estate Consultant and Luxury Home Specialist with Design Realty Group. When you're ready to buy, sell or invest in real estate. Serving Fayetteville, NC."
           priority
           placeholder="blur"
-          sizes="(max-width: 1100px) 100vw, 1100px"
+          sizes="(max-width: 1672px) 100vw, 1672px"
           className={styles.bannerImage}
         />
       </section>
