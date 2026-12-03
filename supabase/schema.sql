@@ -180,3 +180,59 @@ create policy "agent reads tasks" on public.agent_tasks
 drop policy if exists "agent updates tasks" on public.agent_tasks;
 create policy "agent updates tasks" on public.agent_tasks
   for update using (public.is_agent());
+
+-- =============================================================
+-- Matching: which homes fit a client's criteria
+-- =============================================================
+
+-- Shared rule: does this listing fit these criteria?
+create or replace function public.listing_matches(l public.listings, c public.search_criteria)
+returns boolean language sql immutable set search_path = '' as $$
+  select l.status = 'active'
+    and upper(l.state) = upper(c.state)
+    and (cardinality(c.cities) = 0
+         or lower(l.city) in (select lower(x) from unnest(c.cities) x))
+    and (cardinality(c.neighborhoods) = 0
+         or lower(l.neighborhood) in (select lower(x) from unnest(c.neighborhoods) x))
+    and (c.min_sqft      is null or l.sqft      >= c.min_sqft)
+    and (c.max_sqft      is null or l.sqft      <= c.max_sqft)
+    and (c.min_bedrooms  is null or l.bedrooms  >= c.min_bedrooms)
+    and (c.min_bathrooms is null or l.bathrooms >= c.min_bathrooms)
+    and (c.min_price     is null or l.price     >= c.min_price)
+    and (c.max_price     is null or l.price     <= c.max_price)
+    and (c.min_lot_acres is null or l.lot_acres >= c.min_lot_acres)
+    and (c.max_lot_acres is null or l.lot_acres <= c.max_lot_acres);
+$$;
+
+-- The next homes to send a client: matches they haven't been sent yet,
+-- newest listings first. Called only by the server's daily batch.
+create or replace function public.next_matches(p_user uuid, p_limit int default 5)
+returns setof public.listings language sql stable security definer set search_path = '' as $$
+  select l.*
+  from public.listings l
+  join public.search_criteria c on c.user_id = p_user
+  where public.listing_matches(l, c)
+    and not exists (
+      select 1 from public.deliveries d
+      where d.user_id = p_user and d.listing_id = l.id
+    )
+  order by l.listed_on desc, l.id
+  limit p_limit;
+$$;
+
+revoke execute on function public.next_matches(uuid, int) from public, anon, authenticated;
+grant execute on function public.next_matches(uuid, int) to service_role;
+
+-- How many homes match the logged-in client's search, and how many are still unsent.
+create or replace function public.my_match_counts()
+returns table (total int, unsent int) language sql stable security definer set search_path = '' as $$
+  select
+    count(*)::int,
+    count(*) filter (where not exists (
+      select 1 from public.deliveries d
+      where d.user_id = auth.uid() and d.listing_id = l.id
+    ))::int
+  from public.listings l
+  join public.search_criteria c on c.user_id = auth.uid()
+  where public.listing_matches(l, c);
+$$;
