@@ -1,6 +1,6 @@
 /* Banner: the image sits on a navy band so wide screens get a clean frame. */
 .banner {
-  background: var(--brand);
+  background: var(--black);
   display: flex;
   justify-content: center;
 }
@@ -13,10 +13,10 @@
 }
 
 .intro {
-  background: linear-gradient(180deg, var(--brand) 0%, #13213b 100%);
+  background: linear-gradient(180deg, var(--black) 0%, #1a1a1c 100%);
   color: #fff;
   text-align: center;
-  border-bottom: 3px solid var(--accent);
+  border-bottom: 4px solid var(--accent);
 }
 
 .intro :global(.container) {
@@ -37,7 +37,7 @@
 }
 
 .eyebrowDark {
-  color: #a8842f;
+  color: var(--accent-deep);
 }
 
 .title {
@@ -62,8 +62,8 @@
 
 .ghost {
   background: transparent;
-  border-color: rgb(255 255 255 / 0.6);
-  color: #fff;
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .sectionTitle {
@@ -80,7 +80,7 @@
 }
 
 .steps li {
-  border-top: 3px solid var(--accent);
+  border-top: 4px solid var(--accent);
 }
 
 .steps h3 {
@@ -94,8 +94,10 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid var(--accent);
-  color: #a8842f;
+  border: 2px solid var(--accent);
+  background: #fbf1d6;
+  color: var(--accent-deep);
+  font-weight: 700;
   font-family: var(--font-display), Georgia, serif;
   font-size: var(--text-lg);
 }

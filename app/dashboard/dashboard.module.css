@@ -42,7 +42,7 @@
 .tabActive {
   padding: var(--s1) var(--s2);
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-bottom: 4px solid transparent;
   background: none;
   font: inherit;
   font-weight: 600;

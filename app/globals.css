@@ -8,7 +8,10 @@
   --paper: #f7f3ec;      /* warm cream page background */
   --card: #ffffff;       /* surfaces */
   --brand: #1c2f52;      /* twilight navy: buttons, links, header */
-  --accent: #c9a24a;     /* gold, from Marion's banner */
+  --accent: #d9aa2b;     /* rich gold, from Marion's banner */
+  --accent-deep: #9c7410;/* gold text on light backgrounds */
+  --gold-shine: linear-gradient(180deg, #f0cc5c 0%, #d9aa2b 55%, #b8891a 100%);
+  --black: #0c0c0d;      /* header, footer and hero bands */
   --line: #e6dfd2;       /* borders (tint of paper) */
   --muted: #5b6577;      /* secondary text (tint of ink) */
   --danger: #a8402f;     /* errors */
@@ -136,9 +139,10 @@ a {
 .btn:hover { filter: brightness(1.15); }
 
 .btn-gold {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--ink);
+  background: var(--gold-shine);
+  border-color: #b8891a;
+  color: #111;
+  box-shadow: 0 2px 10px rgb(217 170 43 / 0.35);
 }
 .btn:disabled { opacity: 0.6; cursor: wait; }
 
@@ -223,10 +227,10 @@ fieldset {
 
 /* ---------- Footer ---------- */
 .site-footer {
-  background: var(--brand);
+  background: var(--black);
   color: #e9e4d8;
   margin-top: var(--s8);
-  border-top: 3px solid var(--accent);
+  border-top: 4px solid var(--accent);
 }
 
 .site-footer a {
@@ -241,7 +245,8 @@ fieldset {
 
 .footer-name {
   font-family: var(--font-script), cursive;
-  font-size: 2rem;
+  font-size: 2.5rem;
+  text-shadow: 0 0 18px rgb(217 170 43 / 0.35);
   line-height: 1;
   color: var(--accent);
 }
