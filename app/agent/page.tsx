@@ -33,8 +33,8 @@ async function AgentDashboard() {
         <div>
           <h1>Clients &amp; tasks</h1>
           <p className="muted">
-            {clients.length} clients · {tasks.open.length} open tasks · {pendingShowings} showing
-            requests waiting
+            {count(clients.length, "client")} · {count(tasks.open.length, "open task")} ·{" "}
+            {count(pendingShowings, "showing request")} waiting
           </p>
         </div>
         <div className={styles.topActions}>
@@ -61,4 +61,9 @@ async function AgentDashboard() {
       </section>
     </>
   );
+}
+
+/** "1 client", "3 clients" */
+function count(n: number, noun: string) {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
 }
