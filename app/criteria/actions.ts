@@ -67,7 +67,7 @@ export async function saveCriteria(
   const supabase = await createUserClient();
   const { data: existing } = await supabase
     .from("search_criteria")
-    .select("user_id")
+    .select("pushes_paused")
     .eq("user_id", user.id)
     .maybeSingle();
   const isNew = !existing;
@@ -101,6 +101,16 @@ export async function saveCriteria(
       title: `Review updated search: ${name}`,
       due_on: isoDay(1),
     });
+    // New search, new homes: send a batch now unless they already got one
+    // today or have paused their daily homes.
+    if (!existing.pushes_paused) {
+      const { count } = await supabase
+        .from("deliveries")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("delivered_on", isoDay());
+      if (!count) await deliverBatch(user.id);
+    }
   }
 
   redirect("/dashboard");
