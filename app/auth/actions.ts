@@ -5,19 +5,31 @@ import { createUserClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; message?: string };
 
+export type SignupField = "full_name" | "email" | "phone" | "password";
+
+export type SignupState = FormState & {
+  fieldErrors?: Partial<Record<SignupField, string>>;
+  /** What was typed, so it survives a failed attempt. The password is never sent back. */
+  values?: Partial<Record<Exclude<SignupField, "password">, string>>;
+};
+
 /** Creates a free client account. Supabase emails a confirmation link. */
-export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function signUp(_prev: SignupState, formData: FormData): Promise<SignupState> {
   const fullName = String(formData.get("full_name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const values = { full_name: fullName, email, phone };
 
-  const missing = [];
-  if (!fullName) missing.push("your name");
-  if (!email) missing.push("email");
-  if (!isUsPhone(phone)) missing.push("a 10-digit phone number, like 910-555-0123");
-  if (password.length < 8) missing.push("a password of at least 8 characters");
-  if (missing.length) return { error: `Please add ${missing.join(", ")}.` };
+  const fieldErrors: SignupState["fieldErrors"] = {};
+  if (!fullName) fieldErrors.full_name = "Please add your name.";
+  if (!email) fieldErrors.email = "Please add your email.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fieldErrors.email = "That doesn't look like an email address, like name@example.com.";
+  if (!phone) fieldErrors.phone = "Please add a phone number so Marion can reach you.";
+  else if (!isUsPhone(phone)) fieldErrors.phone = "Use a 10-digit phone number, like 910-555-0123.";
+  if (!password) fieldErrors.password = "Please choose a password.";
+  else if (password.length < 8) fieldErrors.password = `Use at least 8 characters (this one has ${password.length}).`;
+  if (Object.keys(fieldErrors).length) return { fieldErrors, values };
 
   const supabase = await createUserClient();
   const { data, error } = await supabase.auth.signUp({
@@ -28,7 +40,13 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
       emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm`,
     },
   });
-  if (error) return { error: error.message };
+  if (error) {
+    if (/already registered|already exists/i.test(error.message)) {
+      return { fieldErrors: { email: "There's already an account with this email. Try logging in." }, values };
+    }
+    if (/password/i.test(error.message)) return { fieldErrors: { password: error.message }, values };
+    return { error: error.message, values };
+  }
 
   // If email confirmation is off in Supabase, the user is already logged in.
   if (data.session) redirect("/criteria");
