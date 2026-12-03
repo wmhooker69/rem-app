@@ -26,8 +26,8 @@
 }
 
 .intro :global(.container) {
-  padding-top: var(--s6);
-  padding-bottom: var(--s6);
+  padding-top: var(--s3);
+  padding-bottom: var(--s4);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -47,14 +47,14 @@
 }
 
 .title {
-  max-width: 20ch;
-  margin-top: var(--s2);
-  font-size: 2.75rem;
+  max-width: 40ch;
+  margin-top: var(--s1);
+  font-size: 2.5rem;
 }
 
 .lead {
-  max-width: 56ch;
-  margin-top: var(--s2);
+  max-width: 64ch;
+  margin-top: var(--s1);
   color: #e9e4d8;
 }
 
@@ -63,7 +63,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--s2);
-  margin-top: var(--s4);
+  margin-top: var(--s3);
 }
 
 .ghost {
