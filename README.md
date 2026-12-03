@@ -147,6 +147,28 @@ scripts/generate-listings.mjs  Regenerates the sample listings
 Pages are Server Components that fetch on the server; small `"use client"` components handle only
 clicks and typing, and no page uses `useEffect` to load data.
 
+## How it's checked
+
+Before each push: `npx tsc --noEmit`, `npx eslint`, and `npx next build` must pass. Then the
+change is tried in a real browser (Playwright) against the dev server and, after the deploy, the
+live site.
+
+- **Every URL**, logged out, as a buyer and as the agent: public pages load; private pages send
+  logged-out visitors to **Log in**; buyers can't open Marion's pages and Marion is sent from buyer
+  pages to `/agent`; unknown pages and homes get the branded 404; APIs return the codes in the table
+  above; link-preview images load without a login.
+- **Main flows**: sign-up and login errors under each field; criteria save; favorite / remove /
+  restore; request a showing; notes create → edit → delete (and still there after reload); add a
+  home from the listings and by typing it in; Marion denies a showing and the buyer sees the reason
+  on the card, the home page and the folder.
+- **The four list states**: normal, slow (placeholder cards), a broken API address (error screen
+  with **Try again**) and no matches.
+- **Database rules**: new SQL is first run twice (it must be safe to re-run) in a throwaway local
+  Postgres (PGlite) and checked as different users: who can read and change what, and that bad
+  values are refused.
+
+Test accounts are made up (`@example.com`), and anything a test creates is deleted afterwards.
+
 ## Security review
 
 ### Who can see what
