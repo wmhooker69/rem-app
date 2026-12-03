@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createUserClient } from "./supabase/server";
 
@@ -24,6 +25,8 @@ export function isConfigured() {
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!isConfigured()) return null;
+  // Supabase checks the token's expiry against the clock after reading the cookie.
+  await io();
   const supabase = await createUserClient();
 
   // getClaims() verifies the login token instead of trusting the cookie.
