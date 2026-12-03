@@ -27,8 +27,8 @@ follow-up task list, so no lead or showing request slips through.
 
 Sign-up, login, the criteria form, the add-a-home form and Marion's deny/cancel form check every
 field on the server and show the problem right under that field (red border, ⚠ message, linked
-for screen readers), with a short summary by the button. What was typed stays in the form, except passwords. Phone is required at sign-up and must
-be a 10-digit US number in any common format (`910-555-0123`, `(910) 555-0123`, `+1 910 555 0123`).
+for screen readers), with a short summary by the button. What was typed stays in the form, except
+passwords. Phone is required at sign-up and must be a 10-digit US number in any common format (`910-555-0123`, `(910) 555-0123`, `+1 910 555 0123`).
 A wrong email or password gives one general message, so the login page doesn't reveal which emails
 have accounts.
 
@@ -180,8 +180,8 @@ Every table uses Row Level Security, so buyers can only read and change their ow
 the agent can see everyone. Notes can be edited or deleted only by their author; the database
 checks this too, not just the API. New deliveries are created only by the server's daily batch or
 by two checked database functions for adding a home (`add_listing_to_my_homes`,
-`add_my_own_home`); buyers can't write to the listings or deliveries tables directly. Only the agent can deny or cancel a
-showing, and only with one of the three reasons.
+`add_my_own_home`); buyers can't write to the listings or deliveries tables directly. Only the
+agent can deny or cancel a showing, and only with one of the three reasons.
 
 ### XSS and raw HTML
 Buyers type text that other people later see (names, phone numbers, search areas, folder notes),
