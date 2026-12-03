@@ -117,6 +117,27 @@ create table if not exists public.agent_tasks (
 );
 
 -- =============================================================
+-- Table permissions. Newer Supabase projects don't grant these
+-- automatically. Logged-out visitors (anon) get nothing; logged-in
+-- users get only what the app needs, and RLS below narrows it to
+-- their own rows. The server's admin key (service_role) gets everything.
+-- =============================================================
+grant usage on schema public to anon, authenticated, service_role;
+
+grant select                 on public.profiles          to authenticated;
+grant select, insert, update on public.search_criteria   to authenticated;
+grant select                 on public.listings          to authenticated;
+grant select, update         on public.deliveries        to authenticated;
+grant select, insert, update on public.showing_requests  to authenticated;
+grant select, insert, update on public.agent_tasks       to authenticated;
+
+grant all on all tables    in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant usage on all sequences in schema public to authenticated;
+
+grant execute on function public.is_agent() to authenticated;
+
+-- =============================================================
 -- Row Level Security: clients see only their own rows,
 -- the agent sees everything.
 -- =============================================================
@@ -236,3 +257,6 @@ returns table (total int, unsent int) language sql stable security definer set s
   join public.search_criteria c on c.user_id = auth.uid()
   where public.listing_matches(l, c);
 $$;
+
+revoke execute on function public.my_match_counts() from public, anon;
+grant execute on function public.my_match_counts() to authenticated;
