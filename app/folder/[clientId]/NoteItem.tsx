@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { FolderNote } from "@/lib/folder";
+import { checkBody } from "@/lib/note-rules";
 import styles from "./folder.module.css";
 
 type Props = { note: FolderNote; mine: boolean; postedOn: string };
@@ -16,6 +17,10 @@ export function NoteItem({ note, mine, postedOn }: Props) {
   const [pending, startTransition] = useTransition();
 
   function send(method: "PATCH" | "DELETE") {
+    if (method === "PATCH") {
+      const problem = checkBody(draft);
+      if (problem) return setError(problem);
+    }
     setError(null);
     startTransition(async () => {
       const res = await fetch(`/api/notes/${note.id}`, {
@@ -48,12 +53,19 @@ export function NoteItem({ note, mine, postedOn }: Props) {
           <textarea
             id={`note-${note.id}`}
             rows={3}
-            maxLength={2000}
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              if (error) setError(checkBody(e.target.value));
+            }}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `note-${note.id}-error` : undefined}
           />
+          {error && (
+            <span id={`note-${note.id}-error`} className="field-error" role="alert">{error}</span>
+          )}
           <div className={styles.noteButtons}>
-            <button className="btn" disabled={pending || !draft.trim()} onClick={() => send("PATCH")}>
+            <button className="btn" disabled={pending} onClick={() => send("PATCH")}>
               {pending ? "Saving…" : "Save"}
             </button>
             <button
@@ -73,7 +85,7 @@ export function NoteItem({ note, mine, postedOn }: Props) {
         <p className={styles.noteBody}>{note.body}</p>
       )}
 
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && !editing && <p className="error" role="alert">{error}</p>}
 
       {mine && !editing && (
         <div className={styles.noteButtons}>

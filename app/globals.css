@@ -217,6 +217,21 @@ fieldset {
   font-size: var(--text-sm);
 }
 
+/* Inline field errors */
+[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.field-error::before {
+  content: "⚠ ";
+}
+
 .notice {
   padding: var(--s2);
   border-left: 4px solid var(--accent);

@@ -15,14 +15,7 @@ export type Note = {
 };
 
 const COLUMNS = "id, client_id, author_id, author_name, author_role, body, created_at, updated_at";
-export const MAX_NOTE = 2000;
-
-/** Returns an error message, or null when the text is fine. */
-export function checkBody(body: unknown): string | null {
-  if (typeof body !== "string" || body.trim() === "") return "body must be a non-empty string";
-  if (body.trim().length > MAX_NOTE) return `body must be ${MAX_NOTE.toLocaleString()} characters or fewer`;
-  return null;
-}
+export { MAX_NOTE, checkBody } from "./note-rules";
 
 /** A folder's notes, newest first. Row Level Security limits this to folders the viewer may see. */
 export async function listNotes(clientId: string): Promise<Note[]> {

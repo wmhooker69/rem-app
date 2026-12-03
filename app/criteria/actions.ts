@@ -7,7 +7,19 @@ import { deliverBatch } from "@/lib/batch";
 import { isoDay } from "@/lib/dates";
 import { TIMEFRAMES, type Timeframe } from "@/lib/types";
 
-export type CriteriaState = { error?: string };
+export type CriteriaField =
+  | "state" | "timeframe"
+  | "min_sqft" | "max_sqft" | "min_bedrooms" | "min_bathrooms"
+  | "min_price" | "max_price" | "min_lot_acres" | "max_lot_acres";
+
+export type CriteriaState = {
+  /** A problem with the whole save (e.g. the database). */
+  error?: string;
+  /** One message per field, shown under that field. */
+  fieldErrors?: Partial<Record<CriteriaField, string>>;
+  /** What the buyer typed, so a failed save doesn't wipe the form. */
+  values?: Record<string, string>;
+};
 
 /** "lancaster,  LITITZ" → ["Lancaster", "Lititz"] */
 function toList(values: FormDataEntryValue[]): string[] {
@@ -47,22 +59,30 @@ export async function saveCriteria(
     max_lot_acres: toNumber(formData.get("max_lot_acres")),
   };
 
-  // ---- Check the answers, and say exactly what to fix ----
-  const problems: string[] = [];
-  if (!/^[A-Z]{2}$/.test(state)) problems.push("choose a state");
-  if (!TIMEFRAMES.some((t) => t.value === timeframe)) problems.push("pick when you plan to buy");
-  if (Object.values(numbers).some(Number.isNaN)) problems.push("use plain numbers (no letters) in the number boxes");
-  const pairs: [keyof typeof numbers, keyof typeof numbers, string][] = [
-    ["min_sqft", "max_sqft", "square feet"],
-    ["min_price", "max_price", "budget"],
-    ["min_lot_acres", "max_lot_acres", "land size"],
+  // ---- Check each answer and say, beside the field, what to fix ----
+  const fieldErrors: CriteriaState["fieldErrors"] = {};
+  if (!/^[A-Z]{2}$/.test(state)) fieldErrors.state = "Choose a state.";
+  if (!TIMEFRAMES.some((t) => t.value === timeframe)) fieldErrors.timeframe = "Pick when you plan to buy.";
+  for (const [field, value] of Object.entries(numbers) as [keyof typeof numbers, number | null][]) {
+    if (Number.isNaN(value)) fieldErrors[field] = "Use a number, like 1,500 (no letters or minus signs).";
+  }
+  const pairs: [keyof typeof numbers, keyof typeof numbers][] = [
+    ["min_sqft", "max_sqft"],
+    ["min_price", "max_price"],
+    ["min_lot_acres", "max_lot_acres"],
   ];
-  for (const [lo, hi, label] of pairs) {
+  for (const [lo, hi] of pairs) {
     const a = numbers[lo];
     const b = numbers[hi];
-    if (a != null && b != null && a > b) problems.push(`make the ${label} minimum smaller than the maximum`);
+    if (a != null && b != null && !Number.isNaN(a) && !Number.isNaN(b) && a > b) {
+      fieldErrors[hi] = `Must be at least the minimum (${a.toLocaleString()}).`;
+    }
   }
-  if (problems.length) return { error: `Please ${problems.join("; ")}.` };
+  if (Object.keys(fieldErrors).length) {
+    const values: Record<string, string> = {};
+    for (const key of ["timeframe", ...Object.keys(numbers)]) values[key] = String(formData.get(key) ?? "");
+    return { fieldErrors, values };
+  }
 
   const supabase = await createUserClient();
   const { data: existing } = await supabase
@@ -81,7 +101,7 @@ export async function saveCriteria(
     timeframe,
     updated_at: new Date().toISOString(),
   });
-  if (error) return { error: `Couldn't save your search: ${error.message}` };
+  if (error) return { error: "Couldn't save your search. Please try again." };
 
   // ---- Give Marion a follow-up task ----
   const name = user.fullName ?? user.email;

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { checkBody, MAX_NOTE } from "@/lib/note-rules";
 import styles from "./folder.module.css";
 
 /** Posts a new note with POST /api/notes, then re-renders the server list. */
@@ -13,7 +14,8 @@ export function NoteForm({ clientId, isAgent }: { clientId: string; isAgent: boo
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!body.trim()) return setError("Please write a note first.");
+    const problem = checkBody(body);
+    if (problem) return setError(problem);
     setError(null);
     startTransition(async () => {
       const res = await fetch("/api/notes", {
@@ -40,12 +42,22 @@ export function NoteForm({ clientId, isAgent }: { clientId: string; isAgent: boo
         id="note-body"
         name="body"
         rows={3}
-        maxLength={2000}
         value={body}
-        onChange={(e) => setBody(e.target.value)}
+        onChange={(e) => {
+          setBody(e.target.value);
+          if (error) setError(checkBody(e.target.value));
+        }}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? "note-body-error" : "note-body-count"}
         placeholder={isAgent ? "e.g. Booked 2616 Bragg Rd for Saturday at 10am." : "e.g. Could we see the Haymount homes this weekend?"}
       />
-      {error && <p className="error" role="alert">{error}</p>}
+      {error ? (
+        <span id="note-body-error" className="field-error" role="alert">{error}</span>
+      ) : (
+        <span id="note-body-count" className="hint">
+          {body.trim().length.toLocaleString()} / {MAX_NOTE.toLocaleString()} characters
+        </span>
+      )}
       <div>
         <button className="btn" disabled={pending}>{pending ? "Posting…" : "Post note"}</button>
       </div>
