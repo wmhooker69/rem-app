@@ -43,26 +43,33 @@ export type SearchCriteria = {
 
 export type ListingStatus = "active" | "pending" | "sold";
 
-/** listings */
+/**
+ * listings. Marion's listings have every fact; a home a buyer added
+ * themselves (added_by set) may leave out the ones they don't know yet.
+ */
 export type Listing = {
   id: number;
   status: ListingStatus;
   address: string;
   city: string;
   state: string;
-  neighborhood: string;
-  price: number;
-  bedrooms: number;
-  bathrooms: number;
-  sqft: number;
-  lot_acres: number;
-  year_built: number;
+  neighborhood: string | null;
+  price: number | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  sqft: number | null;
+  lot_acres: number | null;
+  year_built: number | null;
   description: string;
   photo_hue: number;
   listed_on: string;
+  /** The buyer who added this home; null for Marion's listings. */
+  added_by: string | null;
 };
 
 export type DeliveryStatus = "new" | "favorite" | "removed";
+/** batch = sent by the daily batch; client = the buyer added it. */
+export type DeliverySource = "batch" | "client";
 
 /** deliveries, with the listing joined in */
 export type Delivery = {
@@ -70,6 +77,7 @@ export type Delivery = {
   listing_id: number;
   delivered_on: string;
   status: DeliveryStatus;
+  source: DeliverySource;
   listing: Listing;
 };
 
@@ -90,7 +98,7 @@ export type ShowingRequest = {
   created_at: string;
 };
 
-export const TASK_KINDS = ["new_client", "criteria_updated", "showing_request", "pushes_paused", "client_note"] as const;
+export const TASK_KINDS = ["new_client", "criteria_updated", "showing_request", "pushes_paused", "client_note", "home_added"] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
 
 /** agent_tasks */
@@ -120,3 +128,6 @@ export type ListingPreview = Pick<
   Listing,
   "id" | "address" | "city" | "state" | "neighborhood" | "price" | "bedrooms" | "bathrooms" | "sqft" | "lot_acres" | "photo_hue"
 >;
+
+/** A search result from find_listings(): one of Marion's listings, and whether it's already in the buyer's homes. */
+export type ListingMatch = ListingPreview & { in_my_homes: boolean };

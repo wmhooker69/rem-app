@@ -14,7 +14,7 @@ export async function getHomesFor(userId: string): Promise<HomesResponse> {
   const [deliveries, showings] = await Promise.all([
     supabase
       .from("deliveries")
-      .select("id, listing_id, delivered_on, status, listing:listings(*)")
+      .select("id, listing_id, delivered_on, status, source, listing:listings(*)")
       .eq("user_id", userId)
       .order("delivered_on", { ascending: false })
       .order("id")
@@ -32,7 +32,7 @@ export async function getHomesFor(userId: string): Promise<HomesResponse> {
 export type HomeDetail = {
   listing: Listing;
   /** The buyer's copy of this home; null when the agent is viewing. */
-  delivery: Pick<Delivery, "id" | "status" | "delivered_on"> | null;
+  delivery: Pick<Delivery, "id" | "status" | "delivered_on" | "source"> | null;
   showing: Pick<ShowingRequest, "status" | "preferred_times" | "created_at"> | null;
 };
 
@@ -60,7 +60,7 @@ export async function getHomeDetail(
   const [{ data: delivery, error: deliveryError }, { data: showing }] = await Promise.all([
     supabase
       .from("deliveries")
-      .select("id, status, delivered_on")
+      .select("id, status, delivered_on, source")
       .eq("user_id", viewer.id)
       .eq("listing_id", listingId)
       .maybeSingle<NonNullable<HomeDetail["delivery"]>>(),

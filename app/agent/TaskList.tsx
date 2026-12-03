@@ -15,6 +15,7 @@ const KIND_LABEL: Record<TaskKind, string> = {
   showing_request: "Showing",
   pushes_paused: "Paused",
   client_note: "Client note",
+  home_added: "Home added",
 };
 
 export function TaskList({ open, recentlyDone }: { open: Task[]; recentlyDone: Task[] }) {

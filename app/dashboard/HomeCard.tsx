@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Delivery } from "@/lib/types";
-import { formatPrice } from "@/lib/format";
+import { homeFacts, homePlace, priceOrNote } from "@/lib/format";
 import { HousePhoto } from "@/components/HousePhoto";
 import { HomeActions } from "./HomeActions";
 import styles from "./dashboard.module.css";
@@ -17,18 +17,22 @@ export function HomeCard({ delivery, showingRequested }: Props) {
         <HousePhoto hue={home.photo_hue} label="" />
       </Link>
       <div className={styles.body}>
-        <p className={styles.price}>{formatPrice(home.price)}</p>
-        <p className={styles.facts}>
-          {home.bedrooms} bd · {home.bathrooms} ba · {home.sqft.toLocaleString()} sq ft ·{" "}
-          {home.lot_acres} acres
-        </p>
+        {delivery.source === "client" && <p className={styles.addedBadge}>Added by you</p>}
+        <p className={styles.price}>{priceOrNote(home)}</p>
+        <p className={styles.facts}>{homeFacts(home)}</p>
         <h3>
           <Link href={href} className={styles.titleLink}>{home.address}</Link>
         </h3>
         <p className="small muted">
-          {home.neighborhood}, {home.city}, {home.state} · Built {home.year_built}
+          {homePlace(home, ", ")}
+          {home.year_built != null && <> · Built {home.year_built}</>}
         </p>
-        <p className="small">{home.description}</p>
+        {home.description && (
+          <p className="small">
+            {home.added_by && <span className="muted">Your note: </span>}
+            {home.description}
+          </p>
+        )}
         <p className="small">
           <Link href={href}>View details →</Link>
         </p>

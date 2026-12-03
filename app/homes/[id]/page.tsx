@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { isConfigured, requireUser } from "@/lib/auth";
 import { getHomeDetail } from "@/lib/homes";
 import { getListingPreview } from "@/lib/listing-preview";
-import { formatDay, formatPrice } from "@/lib/format";
+import { formatDay, formatPrice, homeFacts, homePlace, priceOrNote } from "@/lib/format";
 import { HousePhoto } from "@/components/HousePhoto";
 import { SetupNotice } from "@/components/SetupNotice";
 import { HomeActions } from "@/app/dashboard/HomeActions";
@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: PageProps<"/homes/[id]">): Pr
   const home = await getListingPreview(Number(id));
   if (!home) return { title: "Home details · Real Estate by Marion" };
 
-  const title = `${home.address}, ${home.city} · ${formatPrice(home.price)}`;
-  const description = `${home.bedrooms} bd · ${home.bathrooms} ba · ${home.sqft.toLocaleString("en-US")} sq ft · ${home.lot_acres} acres in ${home.neighborhood}, ${home.city}, ${home.state}. Shared from Real Estate by Marion.`;
+  const title = `${home.address}, ${home.city} · ${priceOrNote(home)}`;
+  const description = `${homeFacts(home)} in ${homePlace(home, ", ")}. Shared from Real Estate by Marion.`;
   return {
     title: `${title} · Real Estate by Marion`,
     description,
@@ -55,7 +55,9 @@ async function HomeDetails({ id }: { id: number }) {
   if (!home) notFound();
 
   const { listing: l, delivery, showing } = home;
-  const pricePerSqft = Math.round(l.price / l.sqft);
+  const pricePerSqft = l.price != null && l.sqft ? formatPrice(Math.round(l.price / l.sqft)) : null;
+  const addedByBuyer = l.added_by !== null;
+  const known = (v: number | string | null, unit = "") => (v == null ? "Not added" : `${v}${unit}`);
 
   return (
     <>
@@ -72,24 +74,33 @@ async function HomeDetails({ id }: { id: number }) {
 
         <div className={styles.info}>
           <p className={styles.eyebrow}>
-            {l.neighborhood} · {l.city}, {l.state}
+            {homePlace(l)}
           </p>
           <h1>{l.address}</h1>
-          <p className={styles.price}>{formatPrice(l.price)}</p>
+          <p className={styles.price}>{priceOrNote(l)}</p>
 
           <dl className={styles.facts}>
-            <div><dt>Bedrooms</dt><dd>{l.bedrooms}</dd></div>
-            <div><dt>Bathrooms</dt><dd>{l.bathrooms}</dd></div>
-            <div><dt>Square feet</dt><dd>{l.sqft.toLocaleString()}</dd></div>
-            <div><dt>Land</dt><dd>{l.lot_acres} acres</dd></div>
-            <div><dt>Built</dt><dd>{l.year_built}</dd></div>
-            <div><dt>Price / sq ft</dt><dd>{formatPrice(pricePerSqft)}</dd></div>
+            <div><dt>Bedrooms</dt><dd>{known(l.bedrooms)}</dd></div>
+            <div><dt>Bathrooms</dt><dd>{known(l.bathrooms == null ? null : Number(l.bathrooms))}</dd></div>
+            <div><dt>Square feet</dt><dd>{known(l.sqft == null ? null : l.sqft.toLocaleString())}</dd></div>
+            <div><dt>Land</dt><dd>{known(l.lot_acres == null ? null : Number(l.lot_acres), " acres")}</dd></div>
+            <div><dt>Built</dt><dd>{known(l.year_built)}</dd></div>
+            <div><dt>Price / sq ft</dt><dd>{pricePerSqft ?? "Not added"}</dd></div>
           </dl>
 
-          <p>{l.description}</p>
+          {addedByBuyer ? (
+            <p className="notice small">
+              {viewer.role === "agent" ? "Your client added this home themselves." : "You added this home, so Marion will look into it."}
+              {l.description && <><br /><span className="muted">Note:</span> {l.description}</>}
+            </p>
+          ) : (
+            <p>{l.description}</p>
+          )}
           <p className="small muted">
-            Listed {formatDay(l.listed_on)}
-            {delivery && <> · Sent to you {formatDay(delivery.delivered_on)}</>}
+            {addedByBuyer ? <>Added {formatDay(l.listed_on)}</> : <>Listed {formatDay(l.listed_on)}</>}
+            {delivery && !addedByBuyer && (
+              <> · {delivery.source === "client" ? "Added to your homes" : "Sent to you"} {formatDay(delivery.delivered_on)}</>
+            )}
           </p>
 
           {showing && (

@@ -37,10 +37,11 @@ async function fetchPreview(listingId: number): Promise<ListingPreview | null> {
   if (!data) return null;
 
   // Postgres numeric columns can arrive as strings.
+  const num = (v: number | null) => (v == null ? null : Number(v));
   return {
     ...data,
-    price: Number(data.price),
-    bathrooms: Number(data.bathrooms),
-    lot_acres: Number(data.lot_acres),
+    price: num(data.price),
+    bathrooms: num(data.bathrooms),
+    lot_acres: num(data.lot_acres),
   };
 }

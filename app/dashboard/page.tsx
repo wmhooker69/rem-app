@@ -73,7 +73,10 @@ async function Dashboard() {
             to come · <Link href="/criteria">Edit search</Link>
           </p>
         </div>
-        <PauseToggle paused={criteria.pushes_paused} />
+        <div className={styles.topActions}>
+          <Link href="/homes/add" className="btn btn-outline">+ Add a home</Link>
+          <PauseToggle paused={criteria.pushes_paused} />
+        </div>
       </div>
 
       {counts && counts.unsent === 0 && !criteria.pushes_paused && (

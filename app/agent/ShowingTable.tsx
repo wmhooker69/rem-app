@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import Link from "next/link";
 import type { Showing } from "@/lib/agent-data";
 import { SHOWING_STATUSES, type ShowingStatus } from "@/lib/types";
-import { formatPrice } from "@/lib/format";
+import { priceOrNote } from "@/lib/format";
 import { setShowingStatus } from "./actions";
 import styles from "./agent.module.css";
 
@@ -46,7 +46,7 @@ function ShowingRow({ showing: s }: { showing: Showing }) {
       <td>
         {s.listing?.address}, {s.listing?.city}
         <br />
-        <span className="small muted">{s.listing && formatPrice(s.listing.price)}</span>
+        <span className="small muted">{s.listing && priceOrNote(s.listing)}</span>
       </td>
       <td>{s.preferred_times}</td>
       <td>{s.note}</td>

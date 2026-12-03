@@ -31,7 +31,8 @@ async function CriteriaSection() {
   const supabase = await createUserClient();
   const [{ data: criteria }, { data: areas }] = await Promise.all([
     supabase.from("search_criteria").select("*").eq("user_id", user.id).maybeSingle(),
-    supabase.from("listings").select("state, city, neighborhood").eq("status", "active"),
+    // Only Marion's listings: homes buyers added themselves aren't searchable areas.
+    supabase.from("listings").select("state, city, neighborhood").eq("status", "active").is("added_by", null),
   ]);
 
   // Build "state → city → neighborhoods" for the pick lists.
@@ -39,7 +40,7 @@ async function CriteriaSection() {
   for (const a of areas ?? []) {
     options[a.state] ??= {};
     options[a.state][a.city] ??= [];
-    if (!options[a.state][a.city].includes(a.neighborhood)) {
+    if (a.neighborhood && !options[a.state][a.city].includes(a.neighborhood)) {
       options[a.state][a.city].push(a.neighborhood);
     }
   }

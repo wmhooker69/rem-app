@@ -81,6 +81,20 @@ create table if not exists public.listings (
 
 create index if not exists listings_search_idx on public.listings (state, city, price);
 
+-- Homes a buyer adds themselves (seen on a drive, a sign, another site).
+-- added_by is null for Marion's listings. A buyer's own home is private to
+-- them and Marion, is never matched to other buyers, and may leave out
+-- facts the buyer doesn't know yet.
+alter table public.listings add column if not exists added_by uuid references public.profiles (id) on delete cascade;
+alter table public.listings alter column neighborhood drop not null;
+alter table public.listings alter column price        drop not null;
+alter table public.listings alter column bedrooms     drop not null;
+alter table public.listings alter column bathrooms    drop not null;
+alter table public.listings alter column sqft         drop not null;
+alter table public.listings alter column lot_acres    drop not null;
+alter table public.listings alter column year_built   drop not null;
+create index if not exists listings_added_by_idx on public.listings (added_by) where added_by is not null;
+
 -- ---------- Homes sent to a client (the daily batches) ----------
 create table if not exists public.deliveries (
   id            bigint generated always as identity primary key,
@@ -92,6 +106,10 @@ create table if not exists public.deliveries (
 );
 
 create index if not exists deliveries_user_idx on public.deliveries (user_id, delivered_on desc);
+
+-- 'batch' = sent by the daily batch; 'client' = the buyer added it.
+alter table public.deliveries add column if not exists source text not null default 'batch'
+  check (source in ('batch', 'client'));
 
 -- ---------- Showing requests ----------
 create table if not exists public.showing_requests (
@@ -163,9 +181,12 @@ drop policy if exists "write own criteria" on public.search_criteria;
 create policy "write own criteria" on public.search_criteria
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+-- Marion's listings are visible to every logged-in user; a home a buyer
+-- added is visible only to that buyer and the agent.
 drop policy if exists "logged-in users read listings" on public.listings;
 create policy "logged-in users read listings" on public.listings
-  for select to authenticated using (true);
+  for select to authenticated
+  using (added_by is null or added_by = auth.uid() or public.is_agent());
 
 drop policy if exists "own deliveries or agent" on public.deliveries;
 create policy "own deliveries or agent" on public.deliveries
@@ -210,6 +231,7 @@ create policy "agent updates tasks" on public.agent_tasks
 create or replace function public.listing_matches(l public.listings, c public.search_criteria)
 returns boolean language sql immutable set search_path = '' as $$
   select l.status = 'active'
+    and l.added_by is null              -- buyers' own homes are never sent to anyone
     and upper(l.state) = upper(c.state)
     and (cardinality(c.cities) = 0
          or lower(l.city) in (select lower(x) from unnest(c.cities) x))
@@ -301,7 +323,7 @@ create policy "write in own folder or agent" on public.folder_notes
 -- Task types (kept here so re-running this file updates an existing table).
 alter table public.agent_tasks drop constraint if exists agent_tasks_kind_check;
 alter table public.agent_tasks add constraint agent_tasks_kind_check
-  check (kind in ('new_client', 'criteria_updated', 'showing_request', 'pushes_paused', 'client_note'));
+  check (kind in ('new_client', 'criteria_updated', 'showing_request', 'pushes_paused', 'client_note', 'home_added'));
 
 -- =============================================================
 -- Editing and deleting folder notes (authors only)
@@ -337,7 +359,124 @@ language sql stable security definer set search_path = public as $$
   select l.id, l.address, l.city, l.state, l.neighborhood,
          l.price, l.bedrooms, l.bathrooms, l.sqft, l.lot_acres, l.photo_hue
   from public.listings l
-  where l.id = p_listing_id and l.status = 'active';
+  where l.id = p_listing_id and l.status = 'active' and l.added_by is null;
 $$;
 revoke execute on function public.listing_preview(bigint) from public;
 grant execute on function public.listing_preview(bigint) to anon, authenticated;
+
+-- =============================================================
+-- Buyers adding a home to their own list
+-- =============================================================
+
+-- Search Marion's active listings by any mix of address, street,
+-- neighborhood, city and state ("bragg rd", "haymount", "fayetteville nc").
+-- Every word must appear. Runs as the caller, so RLS still applies.
+create or replace function public.find_listings(p_query text, p_limit int default 20)
+returns table (
+  id bigint, address text, city text, state text, neighborhood text,
+  price integer, bedrooms integer, bathrooms numeric, sqft integer,
+  lot_acres numeric, photo_hue integer, in_my_homes boolean
+)
+language sql stable set search_path = public as $$
+  select l.id, l.address, l.city, l.state, l.neighborhood,
+         l.price, l.bedrooms, l.bathrooms, l.sqft, l.lot_acres, l.photo_hue,
+         exists (select 1 from public.deliveries d
+                 where d.user_id = auth.uid() and d.listing_id = l.id and d.status <> 'removed')
+  from public.listings l
+  where l.status = 'active'
+    and l.added_by is null
+    and length(trim(coalesce(p_query, ''))) >= 2
+    and not exists (
+      select 1
+      from unnest(regexp_split_to_array(lower(trim(p_query)), '[[:space:],]+')) w
+      where w <> ''
+        and position(w in lower(concat_ws(' ', l.address, l.neighborhood, l.city, l.state))) = 0
+    )
+  order by l.city, l.address
+  limit least(greatest(p_limit, 1), 50);
+$$;
+revoke execute on function public.find_listings(text, int) from public, anon;
+grant execute on function public.find_listings(text, int) to authenticated;
+
+-- Add one of Marion's listings to the caller's homes. A removed copy comes back.
+-- Returns whether it was already there (and not removed).
+create or replace function public.add_listing_to_my_homes(p_listing_id bigint)
+returns boolean
+language plpgsql security definer set search_path = public as $$
+declare
+  v_user uuid := auth.uid();
+  v_had  boolean;
+begin
+  if v_user is null or exists (select 1 from profiles where id = v_user and role = 'agent') then
+    raise exception 'Only buyers can add homes';
+  end if;
+  if not exists (select 1 from listings where id = p_listing_id and status = 'active' and added_by is null) then
+    raise exception 'That home isn''t available';
+  end if;
+
+  select status <> 'removed' into v_had
+  from deliveries where user_id = v_user and listing_id = p_listing_id;
+
+  insert into deliveries (user_id, listing_id, source)
+  values (v_user, p_listing_id, 'client')
+  on conflict (user_id, listing_id) do update
+    set status = 'new', delivered_on = current_date
+    where deliveries.status = 'removed';
+
+  return coalesce(v_had, false);
+end;
+$$;
+revoke execute on function public.add_listing_to_my_homes(bigint) from public, anon;
+grant execute on function public.add_listing_to_my_homes(bigint) to authenticated;
+
+-- Add a home that isn't in Marion's listings. Only the address, city and
+-- state are required. Adding the same address again returns the same home.
+create or replace function public.add_my_own_home(
+  p_address text, p_city text, p_state text, p_neighborhood text,
+  p_price int, p_bedrooms int, p_bathrooms numeric, p_sqft int, p_lot_acres numeric,
+  p_note text
+)
+returns bigint
+language plpgsql security definer set search_path = public as $$
+declare
+  v_user uuid := auth.uid();
+  v_id   bigint;
+begin
+  if v_user is null or exists (select 1 from profiles where id = v_user and role = 'agent') then
+    raise exception 'Only buyers can add homes';
+  end if;
+  if length(trim(coalesce(p_address, ''))) not between 3 and 120
+     or length(trim(coalesce(p_city, ''))) not between 1 and 60
+     or upper(coalesce(p_state, '')) !~ '^[A-Z]{2}$'
+     or length(coalesce(p_neighborhood, '')) > 60
+     or length(coalesce(p_note, '')) > 1000
+     or p_price < 0 or p_bedrooms < 0 or p_bathrooms < 0 or p_sqft < 0 or p_lot_acres < 0 then
+    raise exception 'Please check the home''s details';
+  end if;
+
+  select id into v_id from listings
+  where added_by = v_user
+    and lower(trim(address)) = lower(trim(p_address))
+    and lower(trim(city)) = lower(trim(p_city))
+    and upper(state) = upper(p_state);
+
+  if v_id is null then
+    insert into listings (address, city, state, neighborhood, price, bedrooms, bathrooms,
+                          sqft, lot_acres, year_built, description, photo_hue, added_by)
+    values (trim(p_address), trim(p_city), upper(p_state), nullif(trim(p_neighborhood), ''),
+            p_price, p_bedrooms, p_bathrooms, p_sqft, p_lot_acres, null,
+            coalesce(trim(p_note), ''), floor(random() * 360)::int, v_user)
+    returning id into v_id;
+  end if;
+
+  insert into deliveries (user_id, listing_id, source)
+  values (v_user, v_id, 'client')
+  on conflict (user_id, listing_id) do update
+    set status = 'new', delivered_on = current_date
+    where deliveries.status = 'removed';
+
+  return v_id;
+end;
+$$;
+revoke execute on function public.add_my_own_home(text, text, text, text, int, int, numeric, int, numeric, text) from public, anon;
+grant execute on function public.add_my_own_home(text, text, text, text, int, int, numeric, int, numeric, text) to authenticated;

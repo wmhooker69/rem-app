@@ -1,7 +1,7 @@
 import "server-only";
 import { Resend } from "resend";
 import type { Listing } from "./types";
-import { formatPrice } from "./format";
+import { homeFacts, homePlace, priceOrNote } from "./format";
 import { escapeHtml as e } from "./html";
 
 /** Emails a client their new homes. Skips quietly if Resend isn't set up. */
@@ -16,7 +16,7 @@ export async function sendBatchEmail(to: string, name: string | null, homes: Lis
   const list = homes
     .map(
       (h) =>
-        `<li style="margin-bottom:12px"><strong>${formatPrice(h.price)}</strong> · ${h.bedrooms} bd · ${h.bathrooms} ba · ${h.sqft.toLocaleString()} sq ft<br>${e(h.address)}, ${e(h.city)} (${e(h.neighborhood)})</li>`,
+        `<li style="margin-bottom:12px"><strong>${priceOrNote(h)}</strong> · ${homeFacts(h)}<br>${e(h.address)} · ${e(homePlace(h))}</li>`,
     )
     .join("");
 

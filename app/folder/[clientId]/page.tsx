@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { isConfigured } from "@/lib/auth";
 import { getFolder, type FolderHome } from "@/lib/folder";
-import { formatDay, formatPrice } from "@/lib/format";
+import { formatDay, homeFacts, priceOrNote } from "@/lib/format";
 import { HousePhoto } from "@/components/HousePhoto";
 import { SetupNotice } from "@/components/SetupNotice";
 import { NoteForm } from "./NoteForm";
@@ -146,10 +146,10 @@ function HomeThumb({ home }: { home: FolderHome }) {
         <span className={showing ? styles[`badge_${showing.status}`] ?? styles.badge : styles.badgeFav}>
           {showing ? SHOWING_LABEL[showing.status] ?? showing.status : "♥ Favorite"}
         </span>
-        <p className={styles.price}>{formatPrice(l.price)}</p>
+        <p className={styles.price}>{priceOrNote(l)}</p>
         <p className="small"><Link href={`/homes/${l.id}`}><strong>{l.address}</strong></Link>, {l.city}</p>
         <p className="small muted">
-          {l.bedrooms} bd · {l.bathrooms} ba · {l.sqft.toLocaleString()} sq ft · {l.lot_acres} ac
+          {homeFacts(l, "ac")}
         </p>
         {showing && (
           <p className="small">

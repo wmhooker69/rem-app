@@ -7,6 +7,23 @@
   margin-bottom: var(--s3);
 }
 
+.topActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.addedBadge {
+  align-self: flex-start;
+  padding: 2px var(--s1);
+  border-radius: var(--radius);
+  background: var(--brand-tint);
+  color: var(--accent-deep);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
 .pause {
   display: flex;
   align-items: center;

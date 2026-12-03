@@ -37,7 +37,8 @@ export function HomeBoard({ homes, showingRequestedListingIds }: Props) {
           match. Widening your area, budget or size usually brings more homes.
         </p>
         <p>
-          <Link href="/criteria" className="btn">Edit my search</Link>
+          <Link href="/criteria" className="btn">Edit my search</Link>{" "}
+          <Link href="/homes/add" className="btn btn-outline">+ Add a home you found</Link>
         </p>
       </section>
     );

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getListingPreview } from "@/lib/listing-preview";
-import { formatPrice } from "@/lib/format";
+import { homeFacts, homePlace, priceOrNote } from "@/lib/format";
 
 // One image per home, at the size Facebook, LinkedIn, Slack and iMessage expect.
 export const alt = "A home for sale, shared from Real Estate by Marion";
@@ -54,22 +54,19 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         >
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 22, letterSpacing: 4, color: GOLD, textTransform: "uppercase" }}>
-              {home ? `${home.neighborhood} · ${home.city}, ${home.state}` : "Fayetteville, NC"}
+              {home ? homePlace(home) : "Fayetteville, NC"}
             </div>
             <div style={{ fontSize: home ? 52 : 60, fontWeight: 700, marginTop: 20, lineHeight: 1.1 }}>
               {home ? home.address : "Your next home, delivered five at a time"}
             </div>
             {home && (
               <div style={{ fontSize: 76, fontWeight: 700, color: GOLD, marginTop: 20 }}>
-                {formatPrice(home.price)}
+                {priceOrNote(home)}
               </div>
             )}
             {home && (
-              <div style={{ display: "flex", gap: 28, fontSize: 30, marginTop: 24, color: "#e9e4d8" }}>
-                <span>{home.bedrooms} bd</span>
-                <span>{home.bathrooms} ba</span>
-                <span>{home.sqft.toLocaleString("en-US")} sq ft</span>
-                <span>{home.lot_acres} ac</span>
+              <div style={{ display: "flex", fontSize: 30, marginTop: 24, color: "#e9e4d8", wordSpacing: 6 }}>
+                {homeFacts(home, "ac").replaceAll(" · ", "    ")}
               </div>
             )}
           </div>
