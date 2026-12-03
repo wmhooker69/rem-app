@@ -26,8 +26,8 @@ follow-up task list, so no lead or showing request slips through.
 | **Client folder** shared with Marion: home thumbnails, showings, and notes both sides can post, edit and delete | Private tasks the client never sees |
 
 Sign-up, login, the criteria form, the add-a-home form and Marion's deny/cancel form check every
-field on the server and show the problem right under that field (red border, ⚠ message, linked for screen readers), with a short summary by the
-button. What was typed stays in the form, except passwords. Phone is required at sign-up and must
+field on the server and show the problem right under that field (red border, ⚠ message, linked
+for screen readers), with a short summary by the button. What was typed stays in the form, except passwords. Phone is required at sign-up and must
 be a 10-digit US number in any common format (`910-555-0123`, `(910) 555-0123`, `+1 910 555 0123`).
 A wrong email or password gives one general message, so the login page doesn't reveal which emails
 have accounts.
@@ -90,7 +90,8 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://rem-app-five.vercel.app/api
 
 ## API
 
-All routes need a logged-in user (the login cookie) and return JSON with `Cache-Control: private, no-store`.
+Routes use the login cookie and send `Cache-Control: private, no-store`. They return JSON, except
+the CSV export; the daily job takes `CRON_SECRET` instead of a login.
 
 | Method | Route | Does | Success | Errors |
 | --- | --- | --- | --- | --- |
@@ -173,11 +174,10 @@ Test accounts are made up (`@example.com`), and anything a test creates is delet
 
 ### Who can see what
 Every table uses Row Level Security, so buyers can only read and change their own rows, and only
-the agent can see everyone. New deliveries are created only by the server's daily batch or by the
-two add-a-home functions below. Notes can be edited or
-deleted only by their author; the database checks this too, not just the API. Buyers add homes only
-through two checked database functions (`add_listing_to_my_homes`, `add_my_own_home`); they still
-can't write to the listings or deliveries tables directly. Only the agent can deny or cancel a
+the agent can see everyone. Notes can be edited or deleted only by their author; the database
+checks this too, not just the API. New deliveries are created only by the server's daily batch or
+by two checked database functions for adding a home (`add_listing_to_my_homes`,
+`add_my_own_home`); buyers can't write to the listings or deliveries tables directly. Only the agent can deny or cancel a
 showing, and only with one of the three reasons.
 
 ### XSS and raw HTML
