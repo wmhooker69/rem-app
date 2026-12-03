@@ -1,0 +1,15 @@
+.wrap {
+  padding-top: var(--s6);
+  padding-bottom: var(--s6);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.form :global(.btn) {
+  margin-top: var(--s1);
+}
