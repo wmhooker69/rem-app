@@ -1,98 +1,46 @@
-"use client";
-
-import { useActionState, useState, useTransition } from "react";
+import Link from "next/link";
 import type { Delivery } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
 import { HousePhoto } from "@/components/HousePhoto";
-import { requestShowing, setDeliveryStatus, type ShowingState } from "./actions";
+import { HomeActions } from "./HomeActions";
 import styles from "./dashboard.module.css";
 
 type Props = { delivery: Delivery; showingRequested: boolean };
 
 export function HomeCard({ delivery, showingRequested }: Props) {
-  const { listing: home, status } = delivery;
-  const [pending, startTransition] = useTransition();
-  const [asking, setAsking] = useState(false);
-
-  const change = (next: typeof status) =>
-    startTransition(() => setDeliveryStatus(delivery.id, next));
+  const { listing: home } = delivery;
+  const href = `/homes/${home.id}`;
 
   return (
-    <li className={`card ${styles.home}`} aria-busy={pending}>
-      <HousePhoto hue={home.photo_hue} label={`Illustration for ${home.address}`} />
+    <li className={`card ${styles.home}`}>
+      <Link href={href} tabIndex={-1} aria-hidden>
+        <HousePhoto hue={home.photo_hue} label="" />
+      </Link>
       <div className={styles.body}>
         <p className={styles.price}>{formatPrice(home.price)}</p>
         <p className={styles.facts}>
           {home.bedrooms} bd · {home.bathrooms} ba · {home.sqft.toLocaleString()} sq ft ·{" "}
           {home.lot_acres} acres
         </p>
-        <h3>{home.address}</h3>
+        <h3>
+          <Link href={href} className={styles.titleLink}>{home.address}</Link>
+        </h3>
         <p className="small muted">
           {home.neighborhood}, {home.city}, {home.state} · Built {home.year_built}
         </p>
         <p className="small">{home.description}</p>
+        <p className="small">
+          <Link href={href}>View details →</Link>
+        </p>
 
-        <div className={styles.actions}>
-          {status === "favorite" ? (
-            <button className="btn btn-quiet" disabled={pending} onClick={() => change("new")}>
-              ♥ Favorited
-            </button>
-          ) : status === "new" ? (
-            <button className="btn btn-outline" disabled={pending} onClick={() => change("favorite")}>
-              ♡ Favorite
-            </button>
-          ) : null}
-
-          {status === "removed" ? (
-            <button className="btn btn-outline" disabled={pending} onClick={() => change("new")}>
-              Restore
-            </button>
-          ) : (
-            <button className="btn btn-danger" disabled={pending} onClick={() => change("removed")}>
-              Remove
-            </button>
-          )}
-
-          {status !== "removed" &&
-            (showingRequested ? (
-              <span className={styles.requested}>✓ Showing requested</span>
-            ) : (
-              !asking && (
-                <button className="btn" onClick={() => setAsking(true)}>
-                  Request showing
-                </button>
-              )
-            ))}
-        </div>
-
-        {asking && !showingRequested && (
-          <ShowingForm delivery={delivery} onCancel={() => setAsking(false)} />
-        )}
+        <HomeActions
+          deliveryId={delivery.id}
+          listingId={home.id}
+          address={home.address}
+          status={delivery.status}
+          showingRequested={showingRequested}
+        />
       </div>
     </li>
-  );
-}
-
-function ShowingForm({ delivery, onCancel }: { delivery: Delivery; onCancel: () => void }) {
-  const action = requestShowing.bind(null, delivery.id, delivery.listing_id, delivery.listing.address);
-  const [state, formAction, pending] = useActionState<ShowingState, FormData>(action, {});
-  const idBase = `showing-${delivery.id}`;
-
-  return (
-    <form action={formAction} className={styles.showing}>
-      <div className="field">
-        <label htmlFor={`${idBase}-times`}>When could you see it?</label>
-        <input id={`${idBase}-times`} name="preferred_times" placeholder="e.g. Sat morning, weekdays after 5" required />
-      </div>
-      <div className="field">
-        <label htmlFor={`${idBase}-note`}>Note for Marion <span className="muted">(optional)</span></label>
-        <textarea id={`${idBase}-note`} name="note" rows={2} />
-      </div>
-      {state.error && <p className="error" role="alert">{state.error}</p>}
-      <div className={styles.actions}>
-        <button className="btn" disabled={pending}>{pending ? "Sending…" : "Send request"}</button>
-        <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>
-      </div>
-    </form>
   );
 }

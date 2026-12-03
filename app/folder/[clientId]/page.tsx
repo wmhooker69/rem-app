@@ -151,7 +151,7 @@ function HomeThumb({ home }: { home: FolderHome }) {
           {showing ? SHOWING_LABEL[showing.status] ?? showing.status : "♥ Favorite"}
         </span>
         <p className={styles.price}>{formatPrice(l.price)}</p>
-        <p className="small"><strong>{l.address}</strong>, {l.city}</p>
+        <p className="small"><Link href={`/homes/${l.id}`}><strong>{l.address}</strong></Link>, {l.city}</p>
         <p className="small muted">
           {l.bedrooms} bd · {l.bathrooms} ba · {l.sqft.toLocaleString()} sq ft · {l.lot_acres} ac
         </p>
