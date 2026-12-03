@@ -25,8 +25,8 @@ follow-up task list, so no lead or showing request slips through.
 | Pause / resume daily homes anytime | Opens any client's folder |
 | **Client folder** shared with Marion: home thumbnails, showings, and notes both sides can post, edit and delete | Private tasks the client never sees |
 
-Sign-up, login, the criteria form, the add-a-home form and Marion's deny/cancel form check every field on the server and show the problem right
-under that field (red border, ⚠ message, linked for screen readers), with a short summary by the
+Sign-up, login, the criteria form, the add-a-home form and Marion's deny/cancel form check every
+field on the server and show the problem right under that field (red border, ⚠ message, linked for screen readers), with a short summary by the
 button. What was typed stays in the form, except passwords. Phone is required at sign-up and must
 be a 10-digit US number in any common format (`910-555-0123`, `(910) 555-0123`, `+1 910 555 0123`).
 A wrong email or password gives one general message, so the login page doesn't reveal which emails
@@ -118,8 +118,8 @@ app/
   dashboard/               Buyer's homes and pause    → dashboard/actions.ts
     loading.tsx, error.tsx Loading and error screens
   homes/[id]/              Home detail page, with its own loading.tsx and error.tsx
-  homes/add/               Find a listing or type in a home → homes/add/actions.ts
     opengraph-image.tsx    Per-home link-preview image
+  homes/add/               Find a listing or type in a home → homes/add/actions.ts
   folder/[clientId]/       Client folder shared by buyer and Marion (notes use /api/notes)
   agent/                   Marion's tasks, showings (deny/cancel), clients → agent/actions.ts
   agent/export/route.ts    CSV download
@@ -137,7 +137,7 @@ lib/
   folder.ts                Everything in a client folder
   batch.ts                 Picks and delivers 5 homes per client
   agent-data.ts            Builds the client spreadsheet rows
-  email.ts, html.ts        Daily email via Resend; HTML escaping
+  email.ts, html.ts        Daily-homes and showing-update emails via Resend; HTML escaping
   supabase/server.ts       Database clients (user and admin)
 proxy.ts                   Keeps the login session fresh
 supabase/schema.sql        Tables, security rules, matching functions
@@ -151,7 +151,8 @@ clicks and typing, and no page uses `useEffect` to load data.
 
 ### Who can see what
 Every table uses Row Level Security, so buyers can only read and change their own rows, and only
-the agent can see everyone. New deliveries are created only by the server. Notes can be edited or
+the agent can see everyone. New deliveries are created only by the server's daily batch or by the
+two add-a-home functions below. Notes can be edited or
 deleted only by their author; the database checks this too, not just the API. Buyers add homes only
 through two checked database functions (`add_listing_to_my_homes`, `add_my_own_home`); they still
 can't write to the listings or deliveries tables directly. Only the agent can deny or cancel a
