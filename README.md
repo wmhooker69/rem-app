@@ -27,6 +27,12 @@ Every list has four distinct states: placeholder cards while loading, an error s
 **Try again** if loading fails, a clear empty state with a next step, and the normal list.
 Unknown pages get a branded 404.
 
+**Link previews:** every home page (`/homes/[id]`) has its own title, description and a 1200×630
+preview image (`app/homes/[id]/opengraph-image.tsx`) showing that home's address, price, beds,
+baths, size and land. Pasting a link into iMessage, Slack or Facebook shows that card. Previewers
+aren't logged in, so the image reads from `listing_preview`, a database function that returns only
+those public facts, and only for active listings. Buyer data stays private.
+
 ## Built with
 
 Next.js 16 (App Router, Server Components, Server Actions, Route Handlers) · TypeScript ·
@@ -98,6 +104,7 @@ app/
   dashboard/               Buyer's homes and pause    → dashboard/actions.ts
     loading.tsx, error.tsx Loading and error screens
   homes/[id]/              Home detail page, with its own loading.tsx and error.tsx
+    opengraph-image.tsx    Per-home link-preview image
   folder/[clientId]/       Client folder shared by buyer and Marion (notes use /api/notes)
   agent/                   Marion's tasks, showings, clients → agent/actions.ts
   agent/export/route.ts    CSV download
@@ -108,6 +115,7 @@ components/                Header, house pictures, setup notice
 lib/
   auth.ts                  Who's logged in; requireUser / requireAgent
   homes.ts                 A buyer's homes and one home's details
+  listing-preview.ts       Public facts for link previews (cached for an hour)
   notes.ts, note-rules.ts  Note reads and writes; rules shared by browser and API
   folder.ts                Everything in a client folder
   batch.ts                 Picks and delivers 5 homes per client
