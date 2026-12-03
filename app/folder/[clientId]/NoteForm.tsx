@@ -1,15 +1,38 @@
 "use client";
 
-import { useActionState } from "react";
-import { addNote, type NoteState } from "./actions";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import styles from "./folder.module.css";
 
+/** Posts a new note with POST /api/notes, then re-renders the server list. */
 export function NoteForm({ clientId, isAgent }: { clientId: string; isAgent: boolean }) {
-  const [state, action, pending] = useActionState<NoteState, FormData>(addNote.bind(null, clientId), {});
+  const router = useRouter();
+  const [body, setBody] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!body.trim()) return setError("Please write a note first.");
+    setError(null);
+    startTransition(async () => {
+      const res = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientId, body }),
+      }).catch(() => null);
+      if (!res?.ok) {
+        const data = await res?.json().catch(() => null);
+        setError(data?.error ?? "Couldn't post your note. Please try again.");
+        return;
+      }
+      setBody("");
+      router.refresh();
+    });
+  }
 
   return (
-    // key resets the textarea after each successful note
-    <form action={action} className={styles.noteForm} key={state.sent ?? 0}>
+    <form onSubmit={submit} className={styles.noteForm}>
       <label htmlFor="note-body" className="small">
         {isAgent ? "Add a follow-up note (the client will see it)" : "Send Marion a note"}
       </label>
@@ -18,10 +41,11 @@ export function NoteForm({ clientId, isAgent }: { clientId: string; isAgent: boo
         name="body"
         rows={3}
         maxLength={2000}
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
         placeholder={isAgent ? "e.g. Booked 2616 Bragg Rd for Saturday at 10am." : "e.g. Could we see the Haymount homes this weekend?"}
-        required
       />
-      {state.error && <p className="error" role="alert">{state.error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       <div>
         <button className="btn" disabled={pending}>{pending ? "Posting…" : "Post note"}</button>
       </div>

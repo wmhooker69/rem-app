@@ -4,6 +4,7 @@ import { getCurrentUser } from "./auth";
 import { createUserClient } from "./supabase/server";
 import { describeCriteria } from "./criteria-summary";
 import type { DeliveryStatus, Listing, SearchCriteria } from "./types";
+import { listNotes } from "./notes";
 
 export type FolderHome = {
   listing: Listing;
@@ -11,13 +12,7 @@ export type FolderHome = {
   showing: { status: string; preferred_times: string; note: string | null; created_at: string } | null;
 };
 
-export type FolderNote = {
-  id: number;
-  author_name: string;
-  author_role: "client" | "agent";
-  body: string;
-  created_at: string;
-};
+export type { Note as FolderNote } from "./notes";
 
 export type FolderTask = { id: number; kind: string; title: string; due_on: string };
 
@@ -47,12 +42,7 @@ export async function getFolder(clientId: string) {
       .eq("user_id", clientId)
       .order("created_at", { ascending: false })
       .returns<(NonNullable<FolderHome["showing"]> & { listing: Listing })[]>(),
-    supabase
-      .from("folder_notes")
-      .select("id, author_name, author_role, body, created_at")
-      .eq("client_id", clientId)
-      .order("created_at", { ascending: false })
-      .returns<FolderNote[]>(),
+    listNotes(clientId),
     isAgent
       ? supabase
           .from("agent_tasks")
@@ -84,7 +74,7 @@ export async function getFolder(clientId: string) {
     criteria: criteria.data,
     search: criteria.data ? describeCriteria(criteria.data) : null,
     homes: [...homes.values()],
-    notes: notes.data ?? [],
+    notes,
     tasks: tasks.data ?? [],
   };
 }
