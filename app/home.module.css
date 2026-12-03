@@ -1,0 +1,69 @@
+.hero {
+  background: linear-gradient(160deg, #1f5f5b 0%, #17403e 100%);
+  color: #fff;
+}
+
+.hero :global(.container) {
+  padding-top: var(--s8);
+  padding-bottom: var(--s8);
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  max-width: 16ch;
+  margin-top: var(--s2);
+}
+
+.lead {
+  max-width: 52ch;
+  margin-top: var(--s2);
+  opacity: 0.9;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+
+.actions :global(.btn) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.actions :global(.btn-outline) {
+  background: transparent;
+  border-color: #fff;
+  color: #fff;
+}
+
+.steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--s3);
+  margin-top: var(--s3);
+}
+
+.steps h3 {
+  margin: var(--s2) 0 var(--s1);
+}
+
+.num {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  font-weight: 700;
+}

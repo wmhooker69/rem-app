@@ -1,69 +1,57 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import styles from "./home.module.css";
+
+const steps = [
+  {
+    title: "Tell Marion what you want",
+    text: "Create a free account and describe your next home: where, how big, how many bedrooms and baths, your budget, land size and when you plan to buy.",
+  },
+  {
+    title: "Get 5 homes a day",
+    text: "Every morning you'll get up to 5 new homes that match, by email and on your dashboard. No endless scrolling.",
+  },
+  {
+    title: "Keep the ones you love",
+    text: "Favorite the keepers, remove the rest, and request a showing with one tap. Marion follows up personally.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
+    <>
+      <section className={styles.hero}>
+        <div className="container">
+          <p className={styles.eyebrow}>Real Estate by Marion</p>
+          <h1 className={styles.title}>
+            Your next home, delivered five at a time.
           </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className={styles.lead}>
+            Tell Marion what you&apos;re looking for once. Each day you&apos;ll
+            get a short list of homes that fit, and you can pause anytime.
           </p>
+          <div className={styles.actions}>
+            <Link href="/signup" className="btn">
+              Create a free account
+            </Link>
+            <Link href="/login" className="btn btn-outline">
+              I already have one
+            </Link>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="container" aria-labelledby="how">
+        <h2 id="how">How it works</h2>
+        <ol className={styles.steps}>
+          {steps.map((step, i) => (
+            <li key={step.title} className="card">
+              <span className={styles.num}>{i + 1}</span>
+              <h3>{step.title}</h3>
+              <p className="muted">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>
   );
 }
