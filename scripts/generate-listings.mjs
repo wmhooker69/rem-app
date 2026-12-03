@@ -3,27 +3,27 @@
 // To match Marion's real market, edit AREAS below and re-run.
 import { writeFileSync } from "node:fs";
 
-const STATE = "PA";
+const STATE = "NC";
 const COUNT = 300;
 
-// city → neighborhoods, and a price multiplier for that area
+// Fayetteville, NC area: city → neighborhoods, and a price multiplier for that area
 const AREAS = [
-  { city: "Lancaster", factor: 1.0, hoods: ["Downtown", "Chestnut Hill", "Grandview Heights", "Northeast", "Cabbage Hill"] },
-  { city: "Lititz", factor: 1.25, hoods: ["Historic District", "Kissel Hill", "Warwick Woods"] },
-  { city: "Ephrata", factor: 0.95, hoods: ["Downtown", "Mountain Springs", "Cloister Area"] },
-  { city: "Elizabethtown", factor: 1.0, hoods: ["College Hill", "Ridgeview", "Mount Gretna Road"] },
-  { city: "Mount Joy", factor: 0.95, hoods: ["Downtown", "Florin", "Little Chiques"] },
-  { city: "Strasburg", factor: 1.2, hoods: ["Village Center", "Lime Valley", "Paradise Lane"] },
-  { city: "Millersville", factor: 0.95, hoods: ["University Area", "Blue Rock", "Manor Ridge"] },
-  { city: "Columbia", factor: 0.8, hoods: ["River Park", "Chickies Rock", "Downtown"] },
-  { city: "Manheim", factor: 1.05, hoods: ["Penn Township", "Chiques Creek", "Doe Run"] },
-  { city: "Willow Street", factor: 1.1, hoods: ["Pequea Valley", "Willow Valley", "Byerland"] },
+  { city: "Fayetteville", weight: 5, factor: 0.75, hoods: ["Haymount", "Downtown", "Terry Sanford", "Kings Grant", "Jack Britt", "Gates Four", "Lake Rim", "Arran Lakes"] },
+  { city: "Hope Mills", weight: 2, factor: 0.7, hoods: ["Rockfish", "Hope Mills Lake", "Brittany Woods"] },
+  { city: "Spring Lake", factor: 0.6, hoods: ["Manchester", "Lillington Highway", "Overhills"] },
+  { city: "Raeford", weight: 2, factor: 0.72, hoods: ["Rockfish", "Puppy Creek", "Wayside", "Bethel"] },
+  { city: "Eastover", factor: 0.8, hoods: ["Cape Fear River", "Dunn Road", "Wade Stedman"] },
+  { city: "Stedman", factor: 0.75, hoods: ["Village Center", "Clinton Road", "Cedar Creek"] },
+  { city: "Linden", factor: 0.7, hoods: ["Lower Little River", "Linden Oaks"] },
+  { city: "Lillington", factor: 0.7, hoods: ["Downtown", "Neills Creek", "Cape Fear Shores"] },
+  { city: "Cameron", factor: 0.78, hoods: ["Carolina Lakes", "Johnsonville", "Union Church"] },
+  { city: "Sanford", factor: 0.72, hoods: ["Downtown", "Carolina Trace", "Tramway", "Lemon Springs"] },
 ];
 
-const STREETS = ["Oak", "Maple", "Orange", "Chestnut", "Walnut", "Prince", "Duke", "Queen", "Locust", "Cherry", "Ridge", "Meadow", "Mill", "Spring", "Hillside", "Brook", "Orchard", "Lime", "Church", "Market"];
+const STREETS = ["Oak", "Magnolia", "Longleaf", "Dogwood", "Cypress", "Raeford", "Morganton", "Hay", "Pine", "Cherry", "Ridge", "Meadow", "Mill", "Rockfish", "Hillside", "Creek", "Sandhill", "Cotton", "Church", "Bragg"];
 const SUFFIX = ["St", "Ave", "Rd", "Ln", "Dr", "Ct", "Way", "Pike"];
-const STYLES = ["colonial", "farmhouse", "ranch", "brick rowhome", "craftsman", "split-level", "cape cod", "stone farmhouse", "townhome", "contemporary"];
-const FEATURES = ["a renovated kitchen with quartz counters", "original hardwood floors", "a covered front porch", "a finished basement", "a two-car garage", "a fenced backyard", "a primary suite with walk-in closet", "a wood-burning fireplace", "new windows and roof (2023)", "a sunroom overlooking farmland", "central air and a new heat pump", "a detached workshop", "mature shade trees", "walkable access to shops and cafés", "a deck built for summer evenings"];
+const STYLES = ["colonial", "farmhouse", "ranch", "brick ranch", "craftsman", "split-level", "cape cod", "two-story traditional", "townhome", "contemporary"];
+const FEATURES = ["a renovated kitchen with quartz counters", "original hardwood floors", "a covered front porch", "a finished basement", "a two-car garage", "a fenced backyard", "a primary suite with walk-in closet", "a wood-burning fireplace", "new windows and roof (2023)", "a screened porch for warm evenings", "central air and a new heat pump", "a detached workshop", "mature shade trees", "walkable access to shops and cafés", "a deck built for summer evenings"];
 
 // Seeded random numbers so the file is the same every run.
 let seed = 42;
@@ -32,26 +32,34 @@ function rand() {
   return seed / 4294967296;
 }
 const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+// Areas with a bigger weight get more listings (default 1).
+const pickArea = () => {
+  const total = AREAS.reduce((n, a) => n + (a.weight ?? 1), 0);
+  let r = rand() * total;
+  return AREAS.find((a) => (r -= a.weight ?? 1) < 0) ?? AREAS[0];
+};
 const between = (min, max) => min + rand() * (max - min);
 const roundTo = (n, step) => Math.round(n / step) * step;
 const sql = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
 const rows = [];
 for (let i = 0; i < COUNT; i++) {
-  const area = pick(AREAS);
+  const area = pickArea();
+  // About 1 in 10 homes is a luxury listing: bigger and better finished.
+  const luxury = rand() < 0.1;
   const hood = pick(area.hoods);
-  const bedrooms = Math.max(1, Math.round(between(1.6, 5.6)));
+  const bedrooms = luxury ? Math.round(between(4, 6.4)) : Math.max(1, Math.round(between(1.6, 5.6)));
   const bathrooms = Math.max(1, Math.round((bedrooms * between(0.5, 0.85)) * 2) / 2);
-  const sqft = roundTo(bedrooms * between(380, 620) + between(200, 700), 10);
+  const sqft = roundTo(bedrooms * between(380, 620) * (luxury ? 1.5 : 1) + between(200, 700), 10);
   const style = pick(STYLES);
-  const rural = ["farmhouse", "stone farmhouse", "ranch"].includes(style);
+  const rural = ["farmhouse", "ranch", "brick ranch"].includes(style);
   const lotAcres = Number((rural ? between(0.5, 12) : between(0.06, 0.9)).toFixed(2));
-  const price = roundTo((sqft * between(150, 230) + lotAcres * 18000) * area.factor, 1000);
+  const price = roundTo((sqft * between(150, 230) * (luxury ? 1.6 : 1) + lotAcres * 18000) * area.factor, 1000);
   const yearBuilt = Math.round(between(1890, 2025));
   const f1 = pick(FEATURES);
   let f2 = pick(FEATURES);
   while (f2 === f1) f2 = pick(FEATURES);
-  const description = `A ${bedrooms}-bedroom ${style} in ${hood} with ${f1} and ${f2}.`;
+  const description = `A ${luxury ? "luxury " : ""}${bedrooms}-bedroom ${style} in ${hood} with ${f1} and ${f2}.`;
   const address = `${Math.round(between(10, 2999))} ${pick(STREETS)} ${pick(SUFFIX)}`;
   const hue = Math.round(between(0, 360));
   const daysAgo = Math.round(between(0, 60));

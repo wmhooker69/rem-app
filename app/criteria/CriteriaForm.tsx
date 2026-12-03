@@ -13,7 +13,7 @@ type Props = { initial: SearchCriteria | null; areas: AreaOptions };
 
 export function CriteriaForm({ initial, areas }: Props) {
   const [state, action, pending] = useActionState<CriteriaState, FormData>(saveCriteria, {});
-  const [usState, setUsState] = useState(initial?.state ?? Object.keys(areas)[0] ?? "PA");
+  const [usState, setUsState] = useState(initial?.state ?? Object.keys(areas)[0] ?? "NC");
   const cityOptions = areas[usState] ?? {};
   const knownCities = Object.keys(cityOptions).sort();
 

@@ -6,7 +6,7 @@ get up to 5 new matching homes by email and on their dashboard, where they can f
 request a showing, or pause the emails at any time. Marion gets a live client spreadsheet and a
 follow-up task list, so no lead or showing request slips through.
 
-> Listings are **sample data** (300 made-up homes in Lancaster County, PA) until Marion's MLS/IDX
+> Listings are **sample data** (300 made-up homes around Fayetteville, NC) until Marion's MLS/IDX
 > feed is connected.
 
 ## What it does
