@@ -197,3 +197,55 @@
   color: var(--danger);
   text-decoration-color: var(--danger);
 }
+
+/* NotesPanel states */
+.noteCount {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.noteSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s1) var(--s2);
+  border-radius: var(--radius);
+  border-left: 4px solid #e4dfd4;
+  background: #f6f4ef;
+}
+.noteSkeleton span {
+  height: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ebe7de 25%, #f6f3ec 50%, #ebe7de 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+.noteSkeleton span:first-child {
+  width: 40%;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .noteSkeleton span {
+    animation: none;
+  }
+}
+
+.notesError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  padding: var(--s2);
+  border-radius: var(--radius);
+  border-left: 4px solid var(--danger);
+  background: #fbeceb;
+}
+
+.notesWarning {
+  margin-bottom: var(--s1);
+  color: var(--danger);
+}

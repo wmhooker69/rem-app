@@ -1,13 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { checkBody, MAX_NOTE } from "@/lib/note-rules";
 import styles from "./folder.module.css";
 
-/** Posts a new note with POST /api/notes, then re-renders the server list. */
-export function NoteForm({ clientId, isAgent }: { clientId: string; isAgent: boolean }) {
-  const router = useRouter();
+/** Posts a new note with POST /api/notes, then asks the notes panel to reload. */
+export function NoteForm({ clientId, isAgent, onSaved }: { clientId: string; isAgent: boolean; onSaved: () => void }) {
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -29,7 +27,7 @@ export function NoteForm({ clientId, isAgent }: { clientId: string; isAgent: boo
         return;
       }
       setBody("");
-      router.refresh();
+      onSaved();
     });
   }
 

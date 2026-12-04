@@ -1,16 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import type { Note } from "@/lib/types";
 import { checkBody } from "@/lib/note-rules";
 import styles from "./folder.module.css";
 
-type Props = { note: Note; mine: boolean; postedOn: string };
+type Props = { note: Note; mine: boolean; postedOn: string; onSaved: () => void };
 
-/** One note. Its author can edit it (PATCH) or delete it (DELETE). */
-export function NoteItem({ note, mine, postedOn }: Props) {
-  const router = useRouter();
+/** One note. Its author can edit it (PATCH) or delete it (DELETE); the panel then reloads the list. */
+export function NoteItem({ note, mine, postedOn, onSaved }: Props) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(note.body);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +32,7 @@ export function NoteItem({ note, mine, postedOn }: Props) {
         return;
       }
       setEditing(false);
-      router.refresh();
+      onSaved();
     });
   }
 

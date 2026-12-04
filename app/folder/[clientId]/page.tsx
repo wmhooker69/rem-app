@@ -6,8 +6,7 @@ import { getFolder, type FolderHome } from "@/lib/folder";
 import { formatDay, homeFacts, priceOrNote } from "@/lib/format";
 import { HousePhoto } from "@/components/HousePhoto";
 import { SetupNotice } from "@/components/SetupNotice";
-import { NoteForm } from "./NoteForm";
-import { NoteItem } from "./NoteItem";
+import { NotesPanel } from "./NotesPanel";
 import styles from "./folder.module.css";
 import { CLOSE_REASON_MESSAGE, showingBadge } from "@/lib/showing-rules";
 
@@ -30,7 +29,7 @@ const dateOf = (iso: string) => formatDay(iso.slice(0, 10));
 
 async function Folder({ clientId }: { clientId: string }) {
   if (!isConfigured()) return <SetupNotice />;
-  const { viewer, isAgent, client, criteria, search, homes, notes, tasks } = await getFolder(clientId);
+  const { viewer, isAgent, client, criteria, search, homes, tasks } = await getFolder(clientId);
   const name = client.full_name ?? client.email;
 
   return (
@@ -112,19 +111,7 @@ async function Folder({ clientId }: { clientId: string }) {
             </section>
           )}
 
-          <section aria-labelledby="notes" className="card">
-            <h2 id="notes" className={styles.cardTitle}>Follow-up notes</h2>
-            <NoteForm clientId={client.id} isAgent={isAgent} />
-            {notes.length === 0 ? (
-              <p className="small muted">No notes yet.</p>
-            ) : (
-              <ol className={styles.notes}>
-                {notes.map((n) => (
-                  <NoteItem key={n.id} note={n} mine={n.author_id === viewer.id} postedOn={dateOf(n.created_at)} />
-                ))}
-              </ol>
-            )}
-          </section>
+          <NotesPanel clientId={client.id} isAgent={isAgent} viewerId={viewer.id} />
         </aside>
       </div>
     </>

@@ -4,7 +4,6 @@ import { getCurrentUser } from "./auth";
 import { createUserClient } from "./supabase/server";
 import { describeCriteria } from "./criteria-summary";
 import type { AgentTask, Delivery, DeliveryStatus, Listing, SearchCriteria, ShowingRequest } from "./types";
-import { listNotes } from "./notes";
 
 export type FolderHome = {
   listing: Listing;
@@ -17,6 +16,7 @@ export type FolderTask = Pick<AgentTask, "id" | "kind" | "title" | "due_on">;
 /**
  * Everything in one client's folder. A client may open only their own
  * folder; Marion may open any. RLS enforces the same rule in the database.
+ * Notes aren't here: the page's NotesPanel loads them in the browser from /api/notes.
  */
 export async function getFolder(clientId: string) {
   const viewer = await getCurrentUser();
@@ -25,7 +25,7 @@ export async function getFolder(clientId: string) {
   const isAgent = viewer.role === "agent";
 
   const supabase = await createUserClient();
-  const [profile, criteria, deliveries, showings, notes, tasks] = await Promise.all([
+  const [profile, criteria, deliveries, showings, tasks] = await Promise.all([
     supabase.from("profiles").select("id, email, full_name, phone, role, created_at").eq("id", clientId).maybeSingle(),
     supabase.from("search_criteria").select("*").eq("user_id", clientId).maybeSingle<SearchCriteria>(),
     supabase
@@ -40,7 +40,6 @@ export async function getFolder(clientId: string) {
       .eq("user_id", clientId)
       .order("created_at", { ascending: false })
       .returns<(NonNullable<FolderHome["showing"]> & { listing: Listing })[]>(),
-    listNotes(clientId),
     isAgent
       ? supabase
           .from("agent_tasks")
@@ -72,7 +71,6 @@ export async function getFolder(clientId: string) {
     criteria: criteria.data,
     search: criteria.data ? describeCriteria(criteria.data) : null,
     homes: [...homes.values()],
-    notes,
     tasks: tasks.data ?? [],
   };
 }
