@@ -142,6 +142,7 @@ lib/
   email.ts, html.ts        Daily-homes and showing-update emails via Resend; HTML escaping
   supabase/server.ts       Database clients (user and admin)
 proxy.ts                   Keeps the login session fresh
+next.config.ts             Cache Components, partial prefetching, inline page CSS
 supabase/schema.sql        Tables, security rules, matching functions
 scripts/generate-listings.mjs  Regenerates the sample listings
 ```
@@ -151,6 +152,14 @@ clicks and typing. The one exception is the folder's notes panel, a client widge
 `GET /api/notes?clientId=…` itself. It shows a skeleton while loading, an error with a **Try again**
 button, an empty message, or the list. After a post, edit or delete it reloads in place; if that
 reload fails, the notes already on screen stay and a small retry line appears above them.
+
+**Page styles are inlined** (`experimental.inlineCss` in `next.config.ts`). Links load the next
+page ahead of time so clicks feel instant. With separate CSS files, that also preloaded the next
+page's stylesheet, and browsers warned in the console that it "was preloaded … but not used". Now
+each page carries its CSS in a `<style>` tag, so loading any page directly gives a clean console.
+The cost is a few KB more per page (compressed, Home is about 12 KB instead of 6 KB). One harmless
+warning can still appear once after clicking the logo back to Home. Errors from `content.js` come
+from browser extensions, not this app.
 
 ## How it's checked
 
@@ -167,7 +176,10 @@ live site.
   home from the listings and by typing it in; Marion denies a showing and the buyer sees the reason
   on the card, the home page and the folder.
 - **The four list states**: normal, slow (placeholder cards), a broken API address (error screen
-  with **Try again**) and no matches.
+  with **Try again**) and no matches. The folder's notes panel gets the same four, plus a server
+  error, no network and a failed reload after posting, by faking API responses in the browser.
+- **Console**: each page is loaded and watched for errors and "preloaded but not used" warnings,
+  and styles are checked after clicking between pages.
 - **Database rules**: new SQL is first run twice (it must be safe to re-run) in a throwaway local
   Postgres (PGlite) and checked as different users: who can read and change what, and that bad
   values are refused.
