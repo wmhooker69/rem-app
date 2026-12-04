@@ -65,8 +65,11 @@ export default async function Image({ params }: { params: Promise<{ id: string }
               </div>
             )}
             {home && (
-              <div style={{ display: "flex", fontSize: 30, marginTop: 24, color: "#e9e4d8", wordSpacing: 6 }}>
-                {homeFacts(home, "ac").replaceAll(" · ", "    ")}
+              // The image renderer collapses repeated spaces, so each fact gets its own box and a real gap.
+              <div style={{ display: "flex", gap: 28, fontSize: 30, marginTop: 24, color: "#e9e4d8" }}>
+                {homeFacts(home, "ac").split(" · ").map((fact) => (
+                  <div key={fact}>{fact}</div>
+                ))}
               </div>
             )}
           </div>
