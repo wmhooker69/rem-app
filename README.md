@@ -121,7 +121,8 @@ app/
   homes/[id]/              Home detail page, with its own loading.tsx and error.tsx
     opengraph-image.tsx    Per-home link-preview image
   homes/add/               Find a listing or type in a home → homes/add/actions.ts
-  folder/[clientId]/       Client folder shared by buyer and Marion (notes use /api/notes)
+  folder/[clientId]/       Client folder shared by buyer and Marion
+    NotesPanel.tsx         Notes widget: loads /api/notes in the browser, own loading/error/empty states
   agent/                   Marion's tasks, showings (deny/cancel), clients → agent/actions.ts
   agent/export/route.ts    CSV download
   api/homes/route.ts       GET the buyer's homes
@@ -145,8 +146,11 @@ supabase/schema.sql        Tables, security rules, matching functions
 scripts/generate-listings.mjs  Regenerates the sample listings
 ```
 
-Pages are Server Components that fetch on the server; small `"use client"` components handle only
-clicks and typing, and no page uses `useEffect` to load data.
+Pages are Server Components that fetch on the server; small `"use client"` components handle
+clicks and typing. The one exception is the folder's notes panel, a client widget that calls
+`GET /api/notes?clientId=…` itself. It shows a skeleton while loading, an error with a **Try again**
+button, an empty message, or the list. After a post, edit or delete it reloads in place; if that
+reload fails, the notes already on screen stay and a small retry line appears above them.
 
 ## How it's checked
 
