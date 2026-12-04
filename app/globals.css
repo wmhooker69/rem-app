@@ -9,7 +9,7 @@
   --card: #ffffff;       /* surfaces */
   --brand: #0c0c0d;      /* black: buttons, header, footer */
   --accent: #d9aa2b;     /* rich gold, from Marion's banner */
-  --accent-deep: #9c7410;/* gold text on light backgrounds */
+  --accent-deep: #7a5a0c;/* gold text on light backgrounds (5.8:1 on --paper, WCAG AA) */
   --gold-shine: linear-gradient(180deg, #f0cc5c 0%, #d9aa2b 55%, #b8891a 100%);
   --black: #0c0c0d;      /* header, footer and hero bands */
   --line: #e6dfd2;       /* borders (tint of paper) */
