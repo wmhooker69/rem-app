@@ -113,6 +113,7 @@ app/
   page.tsx                 Landing page
   layout.tsx               Shared header and footer for every page
   not-found.tsx            Branded 404
+  error.tsx                Catch-all error screen with Try again (pages without their own)
   signup/, login/          Account forms with inline errors → auth/actions.ts
   auth/confirm/route.ts    Email confirmation link
   criteria/                Home-criteria form         → criteria/actions.ts
