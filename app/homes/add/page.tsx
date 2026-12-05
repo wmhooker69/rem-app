@@ -20,7 +20,7 @@ const LIMIT = 20;
 export default function AddHomePage({ searchParams }: PageProps<"/homes/add">) {
   return (
     <div className="container">
-      <p className="small"><Link href="/dashboard">← Back to New Listings</Link></p>
+      <p className="small"><Link href="/dashboard">← Back to Listings</Link></p>
       <h1 style={{ marginTop: 8 }}>Add a home</h1>
       <p className={`muted ${styles.intro}`}>
         Saw a home you like? Find it in Marion&apos;s listings, or add it yourself if it isn&apos;t

@@ -15,7 +15,7 @@ export default function HomeError({ retry }: { error: unknown; retry: () => void
           <button className="btn" disabled={pending} onClick={() => startTransition(retry)}>
             {pending ? "Trying…" : "Try again"}
           </button>
-          <Link href="/dashboard">Back to New Listings</Link>
+          <Link href="/dashboard">Back to Listings</Link>
         </p>
       </div>
     </div>

@@ -50,7 +50,7 @@ export function HomeBoard({ homes, showings }: Props) {
 
   return (
     <section className={styles.board}>
-      <div className={styles.tabs} role="tablist" aria-label="New Listings">
+      <div className={styles.tabs} role="tablist" aria-label="Listings">
         {TABS.map((t) => {
           const count = homes.filter((d) => d.status === t.status).length;
           return (

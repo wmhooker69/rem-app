@@ -13,7 +13,7 @@ export default function NotFound() {
           The link may be mistyped, or the home may no longer be in your list.
         </p>
         <p style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-          <Link href="/dashboard" className="btn">New Listings</Link>
+          <Link href="/dashboard" className="btn">Listings</Link>
           <Link href="/" className="btn btn-quiet">Home page</Link>
         </p>
       </div>

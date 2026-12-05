@@ -39,8 +39,8 @@ async function UserNav() {
         <Link href="/agent">Clients &amp; tasks</Link>
       ) : (
         <>
-          <Link href="/dashboard">New Listings</Link>
           <Link href="/criteria">Search</Link>
+          <Link href="/dashboard">Listings</Link>
           <Link href={`/folder/${user.id}`}>My Cart</Link>
         </>
       )}

@@ -65,7 +65,7 @@ async function Folder({ clientId }: { clientId: string }) {
             <p className="notice">
               {isAgent
                 ? "No favorites or showing requests yet."
-                : <>No favorites yet. Tap ♡ Favorite on a home in <Link href="/dashboard">New Listings</Link> to add it here.</>}
+                : <>No favorites yet. Tap ♡ Move to Cart on a home in <Link href="/dashboard">Listings</Link> to add it here.</>}
             </p>
           ) : (
             <ul className={styles.homes}>
