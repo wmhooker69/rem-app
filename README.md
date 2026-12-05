@@ -1,9 +1,10 @@
 # REM · Real Estate by Marion
 
 **A client-facing home search for Marion's buyers.** Buyers create a free account and describe the
-home they want once: area, size, bedrooms, bathrooms, budget, land and timeframe. Every morning they
-get up to 5 new matching homes by email and on their dashboard, where they can favorite, remove,
-request a showing, or pause the emails at any time. Marion gets a live client spreadsheet and a
+home they want once: location, living space (a min and max for beds, baths and square footage),
+budget, land and timeframe. Every morning they get up to 5 new matching homes by email and on their
+dashboard (*Listings*), where they can move a home to their cart, remove it, or pause the emails at
+any time; a showing is requested from the cart. Marion gets a live client spreadsheet and a
 follow-up task list, so no lead or showing request slips through.
 
 **Live site:** https://rem-app-five.vercel.app
@@ -16,10 +17,10 @@ follow-up task list, so no lead or showing request slips through.
 | Buyer | Marion (agent) |
 | --- | --- |
 | Free sign-up (name, email, phone, password) with email confirmation | Sortable client table: criteria, timeframe, activity |
-| Home criteria form (city/state/neighborhood, sq ft, beds, baths, budget, land, timeframe), with errors shown beside each field — North Carolina is the only searchable state, the rest greyed out | Follow-up tasks created automatically (new client, search changed, showing request, client note, paused, home added) |
+| Home criteria form — location (city/state/neighborhood), living space (min/max beds and baths, a square-footage range, land), budget and timeframe — with errors shown beside each field; North Carolina is the only searchable state, the rest greyed out | Follow-up tasks created automatically (new client, search changed, showing request, client note, paused, home added) |
 | First 5 homes right away, then 5 new ones each morning; a new batch right away when the search changes | Showing requests with status (requested → scheduled → completed, or declined / cancelled with a reason) |
-| Favorite · Remove · Restore · Request showing | Download the client list as CSV for Excel/Sheets |
-| **Add a home** they found: search Marion's listings by address, street, neighborhood or city, or type it in (address, city, state; the rest optional) | Told by a task when a client adds a home ("Look into…" for ones not in her listings) |
+| Listings: Move to Cart · Remove · Restore. My Cart: Request showing · Remove | Download the client list as CSV for Excel/Sheets |
+| **Add a home** they found: search Marion's listings by address, street, neighborhood or city, or type it in (address, city, state, price, beds and baths required; the rest optional) | Told by a task when a client adds a home ("Look into…" for ones not in her listings) |
 | Sees Marion's answer on a showing: card, home page and folder show *declined/cancelled* with the reason | **Deny or cancel a showing** with a reason (home removed, home sold, listing cancelled) and an optional message; the client gets it as a folder note and by email |
 | A detail page for every home (`/homes/[id]`) | "Send today's homes now" button |
 | Pause / resume daily homes anytime | Opens any client's folder |
@@ -188,9 +189,11 @@ live site.
   logged-out visitors to **Log in**; buyers can't open Marion's pages and Marion is sent from buyer
   pages to `/agent`; unknown pages and homes get the branded 404; APIs return the codes in the table
   above; link-preview images load without a login.
-- **Main flows**: sign-up and login errors under each field; criteria save; favorite / remove /
-  restore; request a showing; notes create → edit → delete (and still there after reload); add a
-  home from the listings and by typing it in; Marion denies a showing and the buyer sees the reason
+- **Main flows**: sign-up and login errors under each field; criteria save (including the min/max
+  beds, baths and square-footage range); move to cart / remove / restore; request a showing from the
+  cart; notes create → edit → delete (and still there after reload); add a
+  home from the listings and by typing it in (with the now-required price, beds and baths); Marion
+  denies a showing and the buyer sees the reason
   on the card, the home page and the folder.
   Password reset by phone: bad/unknown number refused, then the new password logs in and the old
   one no longer does (tested on a throwaway number, restored after).
