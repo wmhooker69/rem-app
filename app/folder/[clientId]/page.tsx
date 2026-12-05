@@ -29,7 +29,7 @@ const dateOf = (iso: string) => formatDay(iso.slice(0, 10));
 
 async function Folder({ clientId }: { clientId: string }) {
   if (!isConfigured()) return <SetupNotice />;
-  const { viewer, isAgent, client, criteria, search, homes, tasks } = await getFolder(clientId);
+  const { viewer, isAgent, client, search, homes, tasks } = await getFolder(clientId);
   const name = client.full_name ?? client.email;
 
   return (
@@ -51,7 +51,6 @@ async function Folder({ clientId }: { clientId: string }) {
               </>
             ) : null}
             Joined {dateOf(client.created_at)}
-            {criteria && <> · Daily homes {criteria.pushes_paused ? "paused" : "on"}</>}
           </p>
         </div>
       </div>

@@ -34,7 +34,7 @@ export function NoteForm({ clientId, isAgent, onSaved }: { clientId: string; isA
   return (
     <form onSubmit={submit} className={styles.noteForm}>
       <label htmlFor="note-body" className="small">
-        {isAgent ? "Add a follow-up note (the client will see it)" : "Send Marion a note"}
+        {isAgent ? "Add a follow-up note (the client will see it)" : "Message to Agent"}
       </label>
       <textarea
         id="note-body"

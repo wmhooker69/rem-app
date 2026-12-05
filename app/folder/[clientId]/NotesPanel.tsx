@@ -51,14 +51,11 @@ export function NotesPanel({ clientId, isAgent, viewerId }: Props) {
     setRequest((n) => n + 1);
   }, []);
 
-  const count = state.status === "ready" ? state.notes.length : null;
-
   return (
-    <section aria-labelledby="notes" className="card">
-      <h2 id="notes" className={styles.cardTitle}>
-        Follow-up notes{count ? <span className={styles.noteCount}> · {count}</span> : null}
-      </h2>
+    <section aria-label={isAgent ? "Follow-up notes" : "Messages with Marion"} className="card">
       <NoteForm clientId={clientId} isAgent={isAgent} onSaved={reload} />
+
+      {!isAgent && <h3 className={styles.cardTitle}>Reply from Agent</h3>}
 
       <div aria-live="polite" aria-busy={state.status === "loading" || (state.status === "ready" && state.refreshing)}>
         {state.status === "loading" && <NotesSkeleton />}
