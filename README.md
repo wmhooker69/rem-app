@@ -21,7 +21,7 @@ follow-up task list, so no lead or showing request slips through.
 | First 5 homes right away, then 5 new ones each morning; a new batch right away when the search changes | Showing requests with status (requested → scheduled → completed, or declined / cancelled with a reason) |
 | Listings: Move to Cart · Remove · Restore. My Cart: Request showing · Remove | Download the client list as CSV for Excel/Sheets |
 | **Add a home** they found: search Marion's listings by address, street, neighborhood or city, or type it in (address, city, state, price, beds and baths required; the rest optional) | Told by a task when a client adds a home ("Look into…" for ones not in her listings) |
-| Sees Marion's answer on a showing: card, home page and folder show *declined/cancelled* with the reason | **Deny or cancel a showing** with a reason (home removed, home sold, listing cancelled) and an optional message; the client gets it as a folder note and by email |
+| Sees Marion's answer on a showing: card, home page and folder show *declined/cancelled* with the reason | **Deny or cancel a showing** with a reason (home removed, home sold, listing cancelled, under contract) and an optional message; the client gets it as a folder note and by email |
 | A detail page for every home (`/homes/[id]`) | "Send today's homes now" button |
 | Pause / resume daily homes anytime | Opens any client's folder |
 | **Client folder** shared with Marion: home thumbnails, showings, and notes both sides can post, edit and delete | Private tasks the client never sees |
@@ -169,7 +169,10 @@ Pages are Server Components that fetch on the server; small `"use client"` compo
 clicks and typing. The one exception is the folder's notes panel, a client widget that calls
 `GET /api/notes?clientId=…` itself. It shows a skeleton while loading, an error with a **Try again**
 button, an empty message, or the list. After a post, edit or delete it reloads in place; if that
-reload fails, the notes already on screen stay and a small retry line appears above them.
+reload fails, the notes already on screen stay and a small retry line appears above them. In My Cart
+the buyer's thread is split into **Sent Messages** (their own) and **Reply from Agent** (Marion's);
+Marion sees a single list. Each side can edit or delete only its own messages. The browser tab reads
+*My Cart* for the buyer and *Client folder* for Marion, and the home cards match in both views.
 
 **Page styles are inlined** (`experimental.inlineCss` in `next.config.ts`). Links load the next
 page ahead of time so clicks feel instant. With separate CSS files, that also preloaded the next
@@ -219,7 +222,7 @@ the agent can see everyone. Notes can be edited or deleted only by their author;
 checks this too, not just the API. New deliveries are created only by the server's daily batch or
 by two checked database functions for adding a home (`add_listing_to_my_homes`,
 `add_my_own_home`); buyers can't write to the listings or deliveries tables directly. Only the
-agent can deny or cancel a showing, and only with one of the three reasons.
+agent can deny or cancel a showing, and only with one of the four reasons.
 
 ### Password reset is phone-only (known tradeoff)
 `/forgot-password` resets a password after the account's phone number is entered, with no
