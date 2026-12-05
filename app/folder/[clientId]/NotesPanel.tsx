@@ -105,7 +105,7 @@ export function NotesPanel({ clientId, isAgent, viewerId }: Props) {
               )
             ) : (
               <>
-                <h3 className={styles.cardTitle}>Message to Agent</h3>
+                <h3 className={styles.cardTitle}>Sent Messages</h3>
                 {renderNotes(
                   state.notes.filter((n) => n.author_role !== "agent"),
                   "You haven’t sent Marion a message yet.",
