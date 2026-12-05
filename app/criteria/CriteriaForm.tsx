@@ -93,7 +93,7 @@ export function CriteriaForm({ initial, areas }: Props) {
             placeholder="Other cities, separated by commas"
             defaultValue={otherCities.join(", ")}
           />
-          <span className="hint">Choose none to search the whole state.</span>
+          <span className="hint">Type none to search the whole state.</span>
         </div>
 
         <div className="field">
@@ -123,7 +123,7 @@ export function CriteriaForm({ initial, areas }: Props) {
             placeholder="Other neighborhoods, separated by commas"
             defaultValue={otherHoods.join(", ")}
           />
-          <span className="hint">Choose none for any neighborhood.</span>
+          <span className="hint">Type none for any neighborhood.</span>
         </div>
       </fieldset>
 
