@@ -16,7 +16,7 @@ follow-up task list, so no lead or showing request slips through.
 | Buyer | Marion (agent) |
 | --- | --- |
 | Free sign-up (name, email, phone, password) with email confirmation | Sortable client table: criteria, timeframe, activity |
-| Home criteria form (city/state/neighborhood, sq ft, beds, baths, budget, land, timeframe), with errors shown beside each field | Follow-up tasks created automatically (new client, search changed, showing request, client note, paused, home added) |
+| Home criteria form (city/state/neighborhood, sq ft, beds, baths, budget, land, timeframe), with errors shown beside each field — North Carolina is the only searchable state, the rest greyed out | Follow-up tasks created automatically (new client, search changed, showing request, client note, paused, home added) |
 | First 5 homes right away, then 5 new ones each morning; a new batch right away when the search changes | Showing requests with status (requested → scheduled → completed, or declined / cancelled with a reason) |
 | Favorite · Remove · Restore · Request showing | Download the client list as CSV for Excel/Sheets |
 | **Add a home** they found: search Marion's listings by address, street, neighborhood or city, or type it in (address, city, state; the rest optional) | Told by a task when a client adds a home ("Look into…" for ones not in her listings) |
@@ -43,6 +43,15 @@ a design for real client data (see the security note below). Login confirms with
 folder) with an *Added by you* badge. A typed-in home is private to that buyer and Marion: it's never
 matched to other buyers, never appears in search or the area lists, and gets no public link preview.
 Facts left blank show as "Not added".
+
+**One market for now.** Marion serves North Carolina, so NC is the only selectable state in the
+search and add-a-home forms; every other state is greyed out, and the server rejects any other
+state even if the form is bypassed. Opening another market is a one-line change to
+`SEARCHABLE_STATE_CODES` in `lib/states.ts`.
+
+**What the buyer sees in the nav:** *New Listings* (their homes, grouped into the newest batch
+and older ones), *Search* (their criteria) and *My Cart* (their folder of favorites and
+showings).
 
 Every list has four distinct states: placeholder cards while loading, an error screen with
 **Try again** if loading fails, a clear empty state with a next step, and the normal list.
