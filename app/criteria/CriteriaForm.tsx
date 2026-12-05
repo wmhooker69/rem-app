@@ -10,6 +10,10 @@ import styles from "./criteria.module.css";
 /** state → city → neighborhoods, from the listings we have */
 export type AreaOptions = Record<string, Record<string, string[]>>;
 
+const BED_STEPS = [1, 2, 3, 4, 5, 6];
+const BATH_STEPS = [1, 1.5, 2, 2.5, 3, 4];
+const SQFT_STEPS = [1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000];
+
 type Props = { initial: SearchCriteria | null; areas: AreaOptions };
 
 export function CriteriaForm({ initial, areas }: Props) {
@@ -133,29 +137,52 @@ export function CriteriaForm({ initial, areas }: Props) {
         <legend>Living Space</legend>
         <div className="grid-2">
           <div className="field">
-            <label htmlFor="min_bedrooms">Bedrooms</label>
-            <select id="min_bedrooms" name="min_bedrooms" defaultValue={value("min_bedrooms")} {...invalid("min_bedrooms")}>
-              <option value="">Any</option>
-              {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}+</option>)}
+            <span className={styles.label} id="beds-label">Bedrooms</span>
+            <div className={styles.minmax} role="group" aria-labelledby="beds-label">
+              <select aria-label="Minimum bedrooms" name="min_bedrooms" defaultValue={value("min_bedrooms")} {...invalid("min_bedrooms")}>
+                <option value="">No min</option>
+                {BED_STEPS.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+              <span className={styles.toSep} aria-hidden="true">to</span>
+              <select aria-label="Maximum bedrooms" name="max_bedrooms" defaultValue={value("max_bedrooms")} {...invalid("max_bedrooms")}>
+                <option value="">No max</option>
+                {BED_STEPS.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </div>
+            <FieldError field="max_bedrooms" message={errors.max_bedrooms} />
+          </div>
+          <div className="field">
+            <span className={styles.label} id="baths-label">Bathrooms</span>
+            <div className={styles.minmax} role="group" aria-labelledby="baths-label">
+              <select aria-label="Minimum bathrooms" name="min_bathrooms" defaultValue={value("min_bathrooms")} {...invalid("min_bathrooms")}>
+                <option value="">No min</option>
+                {BATH_STEPS.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+              <span className={styles.toSep} aria-hidden="true">to</span>
+              <select aria-label="Maximum bathrooms" name="max_bathrooms" defaultValue={value("max_bathrooms")} {...invalid("max_bathrooms")}>
+                <option value="">No max</option>
+                {BATH_STEPS.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </div>
+            <FieldError field="max_bathrooms" message={errors.max_bathrooms} />
+          </div>
+        </div>
+        <div className="field">
+          <span className={styles.label} id="sqft-label">Square Footage Range</span>
+          <div className={styles.minmax} role="group" aria-labelledby="sqft-label">
+            <select aria-label="Minimum square feet" name="min_sqft" defaultValue={value("min_sqft")} {...invalid("min_sqft")}>
+              <option value="">No min</option>
+              {SQFT_STEPS.map((n) => <option key={n} value={n}>{n.toLocaleString()}</option>)}
+            </select>
+            <span className={styles.toSep} aria-hidden="true">to</span>
+            <select aria-label="Maximum square feet" name="max_sqft" defaultValue={value("max_sqft")} {...invalid("max_sqft")}>
+              <option value="">No max</option>
+              {SQFT_STEPS.map((n) => <option key={n} value={n}>{n.toLocaleString()}</option>)}
             </select>
           </div>
-          <div className="field">
-            <label htmlFor="min_bathrooms">Bathrooms</label>
-            <select id="min_bathrooms" name="min_bathrooms" defaultValue={value("min_bathrooms")} {...invalid("min_bathrooms")}>
-              <option value="">Any</option>
-              {[1, 1.5, 2, 2.5, 3, 4].map((n) => <option key={n} value={n}>{n}+</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="min_sqft">Min square feet</label>
-            <input id="min_sqft" name="min_sqft" inputMode="numeric" placeholder="e.g. 1,500" defaultValue={value("min_sqft")} {...invalid("min_sqft")} />
-            <FieldError field="min_sqft" message={errors.min_sqft} />
-          </div>
-          <div className="field">
-            <label htmlFor="max_sqft">Max square feet</label>
-            <input id="max_sqft" name="max_sqft" inputMode="numeric" placeholder="No max" defaultValue={value("max_sqft")} {...invalid("max_sqft")} />
-            <FieldError field="max_sqft" message={errors.max_sqft} />
-          </div>
+          <FieldError field="max_sqft" message={errors.max_sqft} />
+        </div>
+        <div className="grid-2">
           <div className="field">
             <label htmlFor="min_lot_acres">Min land (acres)</label>
             <input id="min_lot_acres" name="min_lot_acres" inputMode="decimal" placeholder="e.g. 0.25" defaultValue={value("min_lot_acres")} {...invalid("min_lot_acres")} />

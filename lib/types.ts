@@ -31,7 +31,9 @@ export type SearchCriteria = {
   min_sqft: number | null;
   max_sqft: number | null;
   min_bedrooms: number | null;
+  max_bedrooms: number | null;
   min_bathrooms: number | null;
+  max_bathrooms: number | null;
   min_price: number | null;
   max_price: number | null;
   min_lot_acres: number | null;

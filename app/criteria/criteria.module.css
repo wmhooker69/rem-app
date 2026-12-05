@@ -45,3 +45,19 @@
   border-color: var(--accent);
   background: var(--brand-tint);
 }
+
+/* Min/Max dropdown pair (bedrooms, bathrooms, square footage) */
+.minmax {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.minmax select {
+  flex: 1;
+  min-width: 0;
+}
+.toSep {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  flex: 0 0 auto;
+}

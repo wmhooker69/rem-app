@@ -10,7 +10,8 @@ import { SEARCHABLE_STATE_CODES } from "@/lib/states";
 
 export type CriteriaField =
   | "state" | "timeframe"
-  | "min_sqft" | "max_sqft" | "min_bedrooms" | "min_bathrooms"
+  | "min_sqft" | "max_sqft"
+  | "min_bedrooms" | "max_bedrooms" | "min_bathrooms" | "max_bathrooms"
   | "min_price" | "max_price" | "min_lot_acres" | "max_lot_acres";
 
 export type CriteriaState = {
@@ -53,7 +54,9 @@ export async function saveCriteria(
     min_sqft: toNumber(formData.get("min_sqft")),
     max_sqft: toNumber(formData.get("max_sqft")),
     min_bedrooms: toNumber(formData.get("min_bedrooms")),
+    max_bedrooms: toNumber(formData.get("max_bedrooms")),
     min_bathrooms: toNumber(formData.get("min_bathrooms")),
+    max_bathrooms: toNumber(formData.get("max_bathrooms")),
     min_price: toNumber(formData.get("min_price")),
     max_price: toNumber(formData.get("max_price")),
     min_lot_acres: toNumber(formData.get("min_lot_acres")),
@@ -69,6 +72,8 @@ export async function saveCriteria(
   }
   const pairs: [keyof typeof numbers, keyof typeof numbers][] = [
     ["min_sqft", "max_sqft"],
+    ["min_bedrooms", "max_bedrooms"],
+    ["min_bathrooms", "max_bathrooms"],
     ["min_price", "max_price"],
     ["min_lot_acres", "max_lot_acres"],
   ];

@@ -11,8 +11,8 @@ export function describeCriteria(c: SearchCriteria) {
   return {
     timeframe: TIMEFRAMES.find((t) => t.value === c.timeframe)?.label ?? c.timeframe,
     area: `${places.length ? places.join(", ") + ", " : "Anywhere in "}${c.state}`,
-    bedrooms: c.min_bedrooms != null ? `${c.min_bedrooms}+` : "Any",
-    bathrooms: c.min_bathrooms != null ? `${c.min_bathrooms}+` : "Any",
+    bedrooms: range(c.min_bedrooms, c.max_bedrooms),
+    bathrooms: range(c.min_bathrooms, c.max_bathrooms),
     sqft: range(c.min_sqft, c.max_sqft, (n) => n.toLocaleString()),
     budget: range(c.min_price, c.max_price, money),
     land: range(c.min_lot_acres, c.max_lot_acres, (n) => `${n} ac`),

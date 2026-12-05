@@ -50,7 +50,9 @@ create table if not exists public.search_criteria (
   min_sqft         int,
   max_sqft         int,
   min_bedrooms     int,
+  max_bedrooms     int,
   min_bathrooms    numeric(3,1),
+  max_bathrooms    numeric(3,1),
   min_price        int,
   max_price        int,
   min_lot_acres    numeric(6,2),
@@ -100,6 +102,10 @@ create index if not exists listings_added_by_idx on public.listings (added_by) w
 alter table public.search_criteria drop constraint if exists search_criteria_timeframe_check;
 alter table public.search_criteria add constraint search_criteria_timeframe_check
   check (timeframe in ('1-3 months', '3-6 months', '6-12 months', '12-24 months', '12+ months'));
+
+-- Bedrooms and bathrooms are now ranges, not just a minimum.
+alter table public.search_criteria add column if not exists max_bedrooms  int;
+alter table public.search_criteria add column if not exists max_bathrooms numeric(3,1);
 
 -- ---------- Homes sent to a client (the daily batches) ----------
 create table if not exists public.deliveries (
@@ -257,7 +263,9 @@ returns boolean language sql immutable set search_path = '' as $$
     and (c.min_sqft      is null or l.sqft      >= c.min_sqft)
     and (c.max_sqft      is null or l.sqft      <= c.max_sqft)
     and (c.min_bedrooms  is null or l.bedrooms  >= c.min_bedrooms)
+    and (c.max_bedrooms  is null or l.bedrooms  <= c.max_bedrooms)
     and (c.min_bathrooms is null or l.bathrooms >= c.min_bathrooms)
+    and (c.max_bathrooms is null or l.bathrooms <= c.max_bathrooms)
     and (c.min_price     is null or l.price     >= c.min_price)
     and (c.max_price     is null or l.price     <= c.max_price)
     and (c.min_lot_acres is null or l.lot_acres >= c.min_lot_acres)
