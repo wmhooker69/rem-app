@@ -73,7 +73,7 @@ export function HomeBoard({ homes, showings }: Props) {
           <div key={day} className={styles.day}>
             {tab === "new" && (
               <h2 className={styles.dayTitle}>
-                {i === 0 ? "Latest batch" : "Earlier"} · {formatDay(day)}
+                {i === 0 ? "New Listing" : "Older Listing"} · {formatDay(day)}
               </h2>
             )}
             <ul className={styles.grid}>
