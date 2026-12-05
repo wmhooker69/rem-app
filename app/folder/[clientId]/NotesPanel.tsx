@@ -51,11 +51,27 @@ export function NotesPanel({ clientId, isAgent, viewerId }: Props) {
     setRequest((n) => n + 1);
   }, []);
 
+  /** One list of notes (or an empty message). Reused for the two buyer groups and the agent list. */
+  const renderNotes = (notes: Note[], emptyText: string, refreshing: boolean) =>
+    notes.length === 0 ? (
+      <p className="small muted">{emptyText}</p>
+    ) : (
+      <ol className={styles.notes} style={refreshing ? { opacity: 0.6 } : undefined}>
+        {notes.map((n) => (
+          <NoteItem
+            key={n.id}
+            note={n}
+            mine={n.author_id === viewerId}
+            postedOn={formatDay(n.created_at.slice(0, 10))}
+            onSaved={reload}
+          />
+        ))}
+      </ol>
+    );
+
   return (
     <section aria-label={isAgent ? "Follow-up notes" : "Messages with Marion"} className="card">
       <NoteForm clientId={clientId} isAgent={isAgent} onSaved={reload} />
-
-      {!isAgent && <h3 className={styles.cardTitle}>Reply from Agent</h3>}
 
       <div aria-live="polite" aria-busy={state.status === "loading" || (state.status === "ready" && state.refreshing)}>
         {state.status === "loading" && <NotesSkeleton />}
@@ -81,24 +97,27 @@ export function NotesPanel({ clientId, isAgent, viewerId }: Props) {
                 </button>
               </p>
             )}
-            {state.notes.length === 0 ? (
-              <p className="small muted">
-                {isAgent
-                  ? "No notes yet. Notes you post here are shared with the client."
-                  : "No notes yet. Anything you send shows up here, along with Marion's replies."}
-              </p>
+            {isAgent ? (
+              renderNotes(
+                state.notes,
+                "No notes yet. Notes you post here are shared with the client.",
+                state.refreshing,
+              )
             ) : (
-              <ol className={styles.notes} style={state.refreshing ? { opacity: 0.6 } : undefined}>
-                {state.notes.map((n) => (
-                  <NoteItem
-                    key={n.id}
-                    note={n}
-                    mine={n.author_id === viewerId}
-                    postedOn={formatDay(n.created_at.slice(0, 10))}
-                    onSaved={reload}
-                  />
-                ))}
-              </ol>
+              <>
+                <h3 className={styles.cardTitle}>Message to Agent</h3>
+                {renderNotes(
+                  state.notes.filter((n) => n.author_role !== "agent"),
+                  "You haven’t sent Marion a message yet.",
+                  state.refreshing,
+                )}
+                <h3 className={`${styles.cardTitle} ${styles.replyHeading}`}>Reply from Agent</h3>
+                {renderNotes(
+                  state.notes.filter((n) => n.author_role === "agent"),
+                  "No replies from Marion yet.",
+                  state.refreshing,
+                )}
+              </>
             )}
           </>
         )}

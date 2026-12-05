@@ -114,6 +114,11 @@
   margin-bottom: var(--s2);
 }
 
+/* Space the "Reply from Agent" group below the "Message to Agent" one. */
+.replyHeading {
+  margin-top: var(--s3);
+}
+
 /* ---------- Notes ---------- */
 .noteForm {
   display: flex;
