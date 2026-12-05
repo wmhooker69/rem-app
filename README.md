@@ -49,9 +49,8 @@ search and add-a-home forms; every other state is greyed out, and the server rej
 state even if the form is bypassed. Opening another market is a one-line change to
 `SEARCHABLE_STATE_CODES` in `lib/states.ts`.
 
-**What the buyer sees in the nav:** *New Listings* (their homes, grouped into the newest batch
-and older ones), *Search* (their criteria) and *My Cart* (their folder of favorites and
-showings).
+**What the buyer sees in the nav:** *Search* (their criteria), *Listings* (their homes, grouped
+into the newest batch and older ones) and *My Cart* (their folder of favorites and showings).
 
 Every list has four distinct states: placeholder cards while loading, an error screen with
 **Try again** if loading fails, a clear empty state with a next step, and the normal list.
