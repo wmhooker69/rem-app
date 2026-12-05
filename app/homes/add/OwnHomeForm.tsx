@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { addOwnHome, type OwnHomeField, type OwnHomeState } from "./actions";
-import { US_STATES } from "@/lib/states";
+import { SEARCHABLE_STATE_CODES, US_STATES } from "@/lib/states";
 import { FieldError } from "@/components/FieldError";
 import styles from "./add.module.css";
 
@@ -34,7 +34,7 @@ export function OwnHomeForm({ suggestedAddress, defaultState }: Props) {
           <label htmlFor="state">State</label>
           <select id="state" name="state" defaultValue={value("state", defaultState)} required {...invalid("state")}>
             {US_STATES.map(([code, name]) => (
-              <option key={code} value={code}>{name}</option>
+              <option key={code} value={code} disabled={!SEARCHABLE_STATE_CODES.has(code)}>{name}</option>
             ))}
           </select>
           <FieldError field="state" message={errors.state} />

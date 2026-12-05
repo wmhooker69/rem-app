@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { saveCriteria, type CriteriaField, type CriteriaState } from "./actions";
 import { TIMEFRAMES, type SearchCriteria } from "@/lib/types";
-import { US_STATES } from "@/lib/states";
+import { SEARCHABLE_STATE_CODES, US_STATES } from "@/lib/states";
 import { FieldError } from "@/components/FieldError";
 import styles from "./criteria.module.css";
 
@@ -62,9 +62,10 @@ export function CriteriaForm({ initial, areas }: Props) {
             }}
           >
             {US_STATES.map(([code, name]) => (
-              <option key={code} value={code}>{name}</option>
+              <option key={code} value={code} disabled={!SEARCHABLE_STATE_CODES.has(code)}>{name}</option>
             ))}
           </select>
+          <span className="hint">Marion lists homes in North Carolina.</span>
           <FieldError field="state" message={errors.state} />
         </div>
 

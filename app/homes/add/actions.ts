@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 import { isoDay } from "@/lib/dates";
-import { US_STATES } from "@/lib/states";
+import { SEARCHABLE_STATE_CODES } from "@/lib/states";
 import type { TaskKind } from "@/lib/types";
 
 async function signedInBuyer() {
@@ -49,8 +49,6 @@ export type OwnHomeState = {
   values?: Partial<Record<OwnHomeField, string>>;
 };
 
-const STATE_CODES = new Set(US_STATES.map(([code]) => code));
-
 /**
  * Reads an optional number typed by a person ("$350,000", "2.5", "").
  * Returns null when blank, or an error message when it isn't a usable number.
@@ -86,7 +84,7 @@ export async function addOwnHome(_prev: OwnHomeState, formData: FormData): Promi
   else if (values.address.length > 120) fieldErrors.address = "Keep the address under 120 characters.";
   if (!values.city) fieldErrors.city = "Please add the city or town.";
   else if (values.city.length > 60) fieldErrors.city = "Keep the city under 60 characters.";
-  if (!STATE_CODES.has(values.state)) fieldErrors.state = "Choose a state.";
+  if (!SEARCHABLE_STATE_CODES.has(values.state)) fieldErrors.state = "Marion lists homes in North Carolina.";
   if (values.neighborhood.length > 60) fieldErrors.neighborhood = "Keep the neighborhood under 60 characters.";
   if (values.note.length > 1000) fieldErrors.note = `Notes can be up to 1,000 characters (this one is ${values.note.length.toLocaleString("en-US")}).`;
 

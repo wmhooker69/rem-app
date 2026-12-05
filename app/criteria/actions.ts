@@ -6,6 +6,7 @@ import { createUserClient } from "@/lib/supabase/server";
 import { deliverBatch } from "@/lib/batch";
 import { isoDay } from "@/lib/dates";
 import { TIMEFRAMES, type TaskKind, type Timeframe } from "@/lib/types";
+import { SEARCHABLE_STATE_CODES } from "@/lib/states";
 
 export type CriteriaField =
   | "state" | "timeframe"
@@ -61,7 +62,7 @@ export async function saveCriteria(
 
   // ---- Check each answer and say, beside the field, what to fix ----
   const fieldErrors: CriteriaState["fieldErrors"] = {};
-  if (!/^[A-Z]{2}$/.test(state)) fieldErrors.state = "Choose a state.";
+  if (!SEARCHABLE_STATE_CODES.has(state)) fieldErrors.state = "Marion lists homes in North Carolina.";
   if (!TIMEFRAMES.some((t) => t.value === timeframe)) fieldErrors.timeframe = "Pick when you plan to buy.";
   for (const [field, value] of Object.entries(numbers) as [keyof typeof numbers, number | null][]) {
     if (Number.isNaN(value)) fieldErrors[field] = "Use a number, like 1,500 (no letters or minus signs).";

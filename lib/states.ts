@@ -1,3 +1,10 @@
+/**
+ * States Marion actually serves. Only these are selectable in the search and
+ * add-a-home forms; every other state shows greyed out. Add a code here to open
+ * another state.
+ */
+export const SEARCHABLE_STATE_CODES = new Set(["NC"]);
+
 export const US_STATES: [string, string][] = [
   ["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"],
   ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["DC", "District of Columbia"],
