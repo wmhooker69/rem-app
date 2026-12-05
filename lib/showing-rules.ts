@@ -10,6 +10,7 @@ export const CLOSE_REASON_LABEL: Record<ShowingCloseReason, string> = {
   home_removed: "Home removed",
   home_sold: "Home sold",
   listing_cancelled: "Listing cancelled",
+  under_contract: "Under Contract",
 };
 
 /** The sentence the buyer reads for each reason. */
@@ -17,6 +18,7 @@ export const CLOSE_REASON_MESSAGE: Record<ShowingCloseReason, string> = {
   home_removed: "This home has been taken off the market.",
   home_sold: "This home has sold.",
   listing_cancelled: "The seller has cancelled this listing.",
+  under_contract: "This home is now under contract.",
 };
 
 /** Short status for badges and buttons, as the buyer sees it. */

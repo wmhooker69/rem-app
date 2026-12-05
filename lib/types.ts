@@ -88,7 +88,7 @@ export const SHOWING_STATUSES = ["requested", "scheduled", "completed", "decline
 export type ShowingStatus = (typeof SHOWING_STATUSES)[number];
 
 /** Why Marion denied or cancelled a showing. */
-export const SHOWING_CLOSE_REASONS = ["home_removed", "home_sold", "listing_cancelled"] as const;
+export const SHOWING_CLOSE_REASONS = ["home_removed", "home_sold", "listing_cancelled", "under_contract"] as const;
 export type ShowingCloseReason = (typeof SHOWING_CLOSE_REASONS)[number];
 
 /** showing_requests */

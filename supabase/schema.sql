@@ -220,8 +220,10 @@ create policy "request own showings" on public.showing_requests
 
 -- Marion can deny a request or cancel a scheduled showing, with a reason
 -- the buyer sees (declined/cancelled are final).
-alter table public.showing_requests add column if not exists close_reason text
-  check (close_reason in ('home_removed', 'home_sold', 'listing_cancelled'));
+alter table public.showing_requests add column if not exists close_reason text;
+alter table public.showing_requests drop constraint if exists showing_requests_close_reason_check;
+alter table public.showing_requests add constraint showing_requests_close_reason_check
+  check (close_reason in ('home_removed', 'home_sold', 'listing_cancelled', 'under_contract'));
 alter table public.showing_requests add column if not exists response_note text
   check (length(response_note) <= 500);
 alter table public.showing_requests add column if not exists responded_at timestamptz;
