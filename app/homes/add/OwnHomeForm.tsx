@@ -41,28 +41,31 @@ export function OwnHomeForm({ suggestedAddress, defaultState }: Props) {
         </div>
       </div>
 
+      <div className={styles.factsGrid}>
+        <div className="field">
+          <label htmlFor="price">Price ($)</label>
+          <input id="price" name="price" inputMode="numeric" placeholder="e.g. 350,000" defaultValue={value("price")} required {...invalid("price")} />
+          <FieldError field="price" message={errors.price} />
+        </div>
+        <div className="field">
+          <label htmlFor="bedrooms">Bedrooms</label>
+          <input id="bedrooms" name="bedrooms" inputMode="numeric" placeholder="e.g. 3" defaultValue={value("bedrooms")} required {...invalid("bedrooms")} />
+          <FieldError field="bedrooms" message={errors.bedrooms} />
+        </div>
+        <div className="field">
+          <label htmlFor="bathrooms">Bathrooms</label>
+          <input id="bathrooms" name="bathrooms" inputMode="decimal" placeholder="e.g. 2.5" defaultValue={value("bathrooms")} required {...invalid("bathrooms")} />
+          <FieldError field="bathrooms" message={errors.bathrooms} />
+        </div>
+      </div>
+
       <fieldset>
-        <legend>What you know so far <span className="muted">(all optional)</span></legend>
+        <legend>More details <span className="muted">(optional)</span></legend>
         <div className={styles.factsGrid}>
           <div className="field">
             <label htmlFor="neighborhood">Neighborhood</label>
             <input id="neighborhood" name="neighborhood" defaultValue={value("neighborhood")} {...invalid("neighborhood")} />
             <FieldError field="neighborhood" message={errors.neighborhood} />
-          </div>
-          <div className="field">
-            <label htmlFor="price">Price ($)</label>
-            <input id="price" name="price" inputMode="numeric" placeholder="e.g. 350,000" defaultValue={value("price")} {...invalid("price")} />
-            <FieldError field="price" message={errors.price} />
-          </div>
-          <div className="field">
-            <label htmlFor="bedrooms">Bedrooms</label>
-            <input id="bedrooms" name="bedrooms" inputMode="numeric" defaultValue={value("bedrooms")} {...invalid("bedrooms")} />
-            <FieldError field="bedrooms" message={errors.bedrooms} />
-          </div>
-          <div className="field">
-            <label htmlFor="bathrooms">Bathrooms</label>
-            <input id="bathrooms" name="bathrooms" inputMode="decimal" placeholder="e.g. 2.5" defaultValue={value("bathrooms")} {...invalid("bathrooms")} />
-            <FieldError field="bathrooms" message={errors.bathrooms} />
           </div>
           <div className="field">
             <label htmlFor="sqft">Square feet</label>

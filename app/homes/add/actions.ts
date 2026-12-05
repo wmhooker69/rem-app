@@ -55,10 +55,10 @@ export type OwnHomeState = {
  */
 function optionalNumber(
   raw: string,
-  { min, max, whole, example }: { min: number; max: number; whole?: boolean; example: string },
+  { min, max, whole, example, required }: { min: number; max: number; whole?: boolean; example: string; required?: string },
 ): { value: number | null; error?: string } {
   const cleaned = raw.replace(/[$,\s]/g, "");
-  if (!cleaned) return { value: null };
+  if (!cleaned) return required ? { value: null, error: required } : { value: null };
   if (!/^\d+(\.\d+)?$/.test(cleaned)) return { value: null, error: `Use a number, like ${example}.` };
   const n = Number(cleaned);
   if (whole && !Number.isInteger(n)) return { value: null, error: `Use a whole number, like ${example}.` };
@@ -88,9 +88,9 @@ export async function addOwnHome(_prev: OwnHomeState, formData: FormData): Promi
   if (values.neighborhood.length > 60) fieldErrors.neighborhood = "Keep the neighborhood under 60 characters.";
   if (values.note.length > 1000) fieldErrors.note = `Notes can be up to 1,000 characters (this one is ${values.note.length.toLocaleString("en-US")}).`;
 
-  const price = optionalNumber(values.price, { min: 1000, max: 100_000_000, whole: true, example: "350,000" });
-  const bedrooms = optionalNumber(values.bedrooms, { min: 0, max: 50, whole: true, example: "3" });
-  const bathrooms = optionalNumber(values.bathrooms, { min: 0, max: 50, example: "2.5" });
+  const price = optionalNumber(values.price, { min: 1000, max: 100_000_000, whole: true, example: "350,000", required: "Please add the price." });
+  const bedrooms = optionalNumber(values.bedrooms, { min: 0, max: 50, whole: true, example: "3", required: "Please add the number of bedrooms." });
+  const bathrooms = optionalNumber(values.bathrooms, { min: 0, max: 50, example: "2.5", required: "Please add the number of bathrooms." });
   const sqft = optionalNumber(values.sqft, { min: 100, max: 100_000, whole: true, example: "1,800" });
   const acres = optionalNumber(values.lot_acres, { min: 0, max: 10_000, example: "0.25" });
   for (const [field, r] of [["price", price], ["bedrooms", bedrooms], ["bathrooms", bathrooms], ["sqft", sqft], ["lot_acres", acres]] as const) {
