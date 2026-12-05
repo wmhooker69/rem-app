@@ -13,6 +13,10 @@ export type AreaOptions = Record<string, Record<string, string[]>>;
 const BED_STEPS = [1, 2, 3, 4, 5, 6];
 const BATH_STEPS = [1, 1.5, 2, 2.5, 3, 4];
 const SQFT_STEPS = [1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000];
+const PRICE_STEPS = [
+  100_000, 150_000, 200_000, 250_000, 300_000, 350_000, 400_000, 450_000,
+  500_000, 600_000, 700_000, 800_000, 900_000, 1_000_000,
+];
 
 type Props = { initial: SearchCriteria | null; areas: AreaOptions };
 
@@ -199,24 +203,28 @@ export function CriteriaForm({ initial, areas }: Props) {
       {/* ---------------- Budget & Timing ---------------- */}
       <fieldset>
         <legend>Budget and Timing</legend>
-        <div className="grid-2">
-          <div className="field">
-            <label htmlFor="min_price">Min price ($)</label>
-            <input id="min_price" name="min_price" inputMode="numeric" placeholder="No min" defaultValue={value("min_price")} {...invalid("min_price")} />
-            <FieldError field="min_price" message={errors.min_price} />
-          </div>
-          <div className="field">
-            <label htmlFor="max_price">Max price ($)</label>
-            <input id="max_price" name="max_price" inputMode="numeric" placeholder="e.g. 450,000" defaultValue={value("max_price")} {...invalid("max_price")} />
-            <FieldError field="max_price" message={errors.max_price} />
-          </div>
-          <div className="field">
-            <label htmlFor="timeframe">When do you plan to buy?</label>
-            <select id="timeframe" name="timeframe" defaultValue={value("timeframe")} required {...invalid("timeframe")}>
-              {TIMEFRAMES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+        <div className="field">
+          <span className={styles.label} id="price-label">Price Range</span>
+          <div className={styles.minmax} role="group" aria-labelledby="price-label">
+            <select aria-label="Minimum price" name="min_price" defaultValue={value("min_price")} {...invalid("min_price")}>
+              <option value="">No min</option>
+              {PRICE_STEPS.map((n) => <option key={n} value={n}>${n.toLocaleString()}</option>)}
             </select>
-            <FieldError field="timeframe" message={errors.timeframe} />
+            <span className={styles.toSep} aria-hidden="true">to</span>
+            <select aria-label="Maximum price" name="max_price" defaultValue={value("max_price")} {...invalid("max_price")}>
+              <option value="">No budget</option>
+              {PRICE_STEPS.map((n) => <option key={n} value={n}>${n.toLocaleString()}</option>)}
+            </select>
           </div>
+          <FieldError field="min_price" message={errors.min_price} />
+          <FieldError field="max_price" message={errors.max_price} />
+        </div>
+        <div className="field">
+          <label htmlFor="timeframe">When do you plan to buy?</label>
+          <select id="timeframe" name="timeframe" defaultValue={value("timeframe")} required {...invalid("timeframe")}>
+            {TIMEFRAMES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+          </select>
+          <FieldError field="timeframe" message={errors.timeframe} />
         </div>
       </fieldset>
 
