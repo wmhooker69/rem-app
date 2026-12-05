@@ -125,9 +125,11 @@ function HomeThumb({ home, isAgent }: { home: FolderHome; isAgent: boolean }) {
     <li className={`card ${styles.home}`}>
       <HousePhoto hue={l.photo_hue} label={`Illustration for ${l.address}`} />
       <div className={styles.homeBody}>
-        <span className={showing ? styles[`badge_${showing.status}`] ?? styles.badge : styles.badgeFav}>
-          {showing ? showingBadge(showing) : "♥ Favorite"}
-        </span>
+        {showing ? (
+          <span className={styles[`badge_${showing.status}`] ?? styles.badge}>{showingBadge(showing)}</span>
+        ) : isAgent ? (
+          <span className={styles.badgeFav}>♥ Favorite</span>
+        ) : null}
         <p className={styles.price}>{priceOrNote(l)}</p>
         <p className="small"><Link href={`/homes/${l.id}`}><strong>{l.address}</strong></Link>, {l.city}</p>
         <p className="small muted">
