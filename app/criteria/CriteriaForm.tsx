@@ -45,9 +45,9 @@ export function CriteriaForm({ initial, areas }: Props) {
 
   return (
     <form action={action} className={styles.form} noValidate>
-      {/* ---------------- Area ---------------- */}
+      {/* ---------------- Location ---------------- */}
       <fieldset>
-        <legend>Area</legend>
+        <legend>Location</legend>
         <div className="field">
           <label htmlFor="state">State</label>
           <select
@@ -128,9 +128,9 @@ export function CriteriaForm({ initial, areas }: Props) {
         </div>
       </fieldset>
 
-      {/* ---------------- The home ---------------- */}
+      {/* ---------------- Living Space ---------------- */}
       <fieldset>
-        <legend>The home</legend>
+        <legend>Living Space</legend>
         <div className="grid-2">
           <div className="field">
             <label htmlFor="min_bedrooms">Bedrooms</label>
@@ -169,9 +169,9 @@ export function CriteriaForm({ initial, areas }: Props) {
         </div>
       </fieldset>
 
-      {/* ---------------- Budget & timing ---------------- */}
+      {/* ---------------- Budget & Timing ---------------- */}
       <fieldset>
-        <legend>Budget and timing</legend>
+        <legend>Budget and Timing</legend>
         <div className="grid-2">
           <div className="field">
             <label htmlFor="min_price">Min price ($)</label>

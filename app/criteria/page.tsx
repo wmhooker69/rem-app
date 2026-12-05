@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Your home search · REM" };
 export default function CriteriaPage() {
   return (
     <div className="container" style={{ maxWidth: 760 }}>
-      <h1>What home are you looking for?</h1>
+      <h1>My Criteria</h1>
       <p className="muted">
         Fill in what matters and leave the rest blank. You can change this anytime.
       </p>
