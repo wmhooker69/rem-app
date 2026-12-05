@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createUserClient } from "@/lib/supabase/server";
+import { createAdminClient, createUserClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; message?: string };
 
@@ -64,6 +64,61 @@ function isUsPhone(phone: string): boolean {
   if (/[^\d\s().+-]/.test(phone)) return false;
   const digits = phone.replace(/\D/g, "");
   return digits.length === 10 || (digits.length === 11 && digits.startsWith("1"));
+}
+
+/** Just the 10 significant digits, so "(910) 555-0123" and "910-555-0123" compare equal. */
+function phoneDigits(phone: string): string {
+  const d = phone.replace(/\D/g, "");
+  return d.length === 11 && d.startsWith("1") ? d.slice(1) : d;
+}
+
+export type ResetField = "phone" | "password" | "confirm";
+
+export type ResetState = FormState & {
+  fieldErrors?: Partial<Record<ResetField, string>>;
+  /** The phone, so it survives a failed attempt. Passwords are never sent back. */
+  values?: { phone?: string };
+};
+
+/**
+ * Resets a password given only the account's phone number. The phone is the
+ * lookup key, and whoever enters it sets a new password straight away — so this
+ * is only as safe as the phone number is private. Runs on the server with the
+ * admin client; the secret key never reaches the browser.
+ */
+export async function resetPasswordByPhone(_prev: ResetState, formData: FormData): Promise<ResetState> {
+  const phone = String(formData.get("phone") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  const values = { phone };
+
+  const fieldErrors: ResetState["fieldErrors"] = {};
+  if (!phone) fieldErrors.phone = "Please enter your phone number.";
+  else if (!isUsPhone(phone)) fieldErrors.phone = "Use a 10-digit phone number, like 910-555-0123.";
+  if (!password) fieldErrors.password = "Please choose a new password.";
+  else if (password.length < 8) fieldErrors.password = `Use at least 8 characters (this one has ${password.length}).`;
+  if (!confirm) fieldErrors.confirm = "Please re-enter the new password.";
+  else if (confirm !== password) fieldErrors.confirm = "The two passwords don't match.";
+  if (Object.keys(fieldErrors).length) return { fieldErrors, values };
+
+  const digits = phoneDigits(phone);
+  const admin = createAdminClient();
+  const { data: profiles, error } = await admin.from("profiles").select("id, phone");
+  if (error) return { error: "Something went wrong. Please try again.", values };
+
+  const matches = (profiles ?? []).filter((p) => p.phone && phoneDigits(p.phone) === digits);
+  if (matches.length === 0) {
+    return { fieldErrors: { phone: "We couldn't find an account with that phone number." }, values };
+  }
+  if (matches.length > 1) {
+    // Shared number: we can't tell the accounts apart, so don't touch any of them.
+    return { error: "More than one account uses that number. Please contact Marion to reset it.", values };
+  }
+
+  const { error: updateError } = await admin.auth.admin.updateUserById(matches[0].id, { password });
+  if (updateError) return { error: "Couldn't reset the password. Please try again.", values };
+
+  redirect("/login?reset=1");
 }
 
 export type LoginField = "email" | "password";

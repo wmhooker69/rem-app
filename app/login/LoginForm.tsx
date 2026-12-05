@@ -38,6 +38,9 @@ export function LoginForm() {
       <button className="btn" disabled={pending}>
         {pending ? "Logging in…" : "Log in"}
       </button>
+      <p className="small">
+        <Link href="/forgot-password">Forgot your password?</Link>
+      </p>
       <p className="small muted">
         New here? <Link href="/signup">Create a free account</Link>
       </p>
