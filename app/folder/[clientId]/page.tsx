@@ -130,6 +130,9 @@ function HomeThumb({ home, isAgent }: { home: FolderHome; isAgent: boolean }) {
         ) : isAgent ? (
           <span className={styles.badgeFav}>♥ Favorite</span>
         ) : null}
+        {!isAgent && deliveryId != null && status !== "removed" && !showing && (
+          <RequestShowing deliveryId={deliveryId} listingId={l.id} address={l.address} />
+        )}
         <p className={styles.price}>{priceOrNote(l)}</p>
         <p className="small"><Link href={`/homes/${l.id}`}><strong>{l.address}</strong></Link>, {l.city}</p>
         <p className="small muted">
@@ -147,10 +150,9 @@ function HomeThumb({ home, isAgent }: { home: FolderHome; isAgent: boolean }) {
             {showing.note && <><br /><span className="muted">Note:</span> {showing.note}</>}
           </p>
         )}
-        {/* Buyer actions on a home that's in the cart (a favorite). */}
+        {/* Remove from cart stays at the bottom; Request showing sits above the price. */}
         {!isAgent && deliveryId != null && status !== "removed" && (
           <div className={styles.thumbActions}>
-            {!showing && <RequestShowing deliveryId={deliveryId} listingId={l.id} address={l.address} />}
             <RemoveFromCart deliveryId={deliveryId} address={l.address} />
           </div>
         )}
