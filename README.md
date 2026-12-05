@@ -32,6 +32,13 @@ passwords. Phone is required at sign-up and must be a 10-digit US number in any 
 (`910-555-0123`, `(910) 555-0123`, `+1 910 555 0123`). A wrong email or password gives one general
 message, so the login page doesn't reveal which emails have accounts.
 
+**Forgot your password?** A link on the login page opens `/forgot-password`, where entering the
+phone number on an account and a new password resets it. The number is only a lookup key, matched
+by its digits so any format works; the reset runs server-side with the admin client, refuses
+unknown numbers, and refuses a number shared by more than one account. Because nothing but the
+number is checked, this is **only as private as the phone number is** — enough for this demo, not
+a design for real client data (see the security note below). Login confirms with a banner.
+
 **Homes a buyer adds** join their list like delivered ones (favorite, remove, showing, detail page,
 folder) with an *Added by you* badge. A typed-in home is private to that buyer and Marion: it's never
 matched to other buyers, never appears in search or the area lists, and gets no public link preview.
@@ -115,6 +122,7 @@ app/
   not-found.tsx            Branded 404
   error.tsx                Catch-all error screen with Try again (pages without their own)
   signup/, login/          Account forms with inline errors → auth/actions.ts
+  forgot-password/         Reset a password by phone number → auth/actions.ts
   auth/confirm/route.ts    Email confirmation link
   criteria/                Home-criteria form         → criteria/actions.ts
   dashboard/               Buyer's homes and pause    → dashboard/actions.ts
@@ -176,6 +184,8 @@ live site.
   restore; request a showing; notes create → edit → delete (and still there after reload); add a
   home from the listings and by typing it in; Marion denies a showing and the buyer sees the reason
   on the card, the home page and the folder.
+  Password reset by phone: bad/unknown number refused, then the new password logs in and the old
+  one no longer does (tested on a throwaway number, restored after).
 - **The four list states**: normal, slow (placeholder cards), a broken API address (error screen
   with **Try again**) and no matches. The folder's notes panel gets the same four, plus a server
   error, no network and a failed reload after posting, by faking API responses in the browser.
@@ -199,6 +209,14 @@ checks this too, not just the API. New deliveries are created only by the server
 by two checked database functions for adding a home (`add_listing_to_my_homes`,
 `add_my_own_home`); buyers can't write to the listings or deliveries tables directly. Only the
 agent can deny or cancel a showing, and only with one of the three reasons.
+
+### Password reset is phone-only (known tradeoff)
+`/forgot-password` resets a password after the account's phone number is entered, with no
+second check (no email link or texted code). So anyone who knows a user's phone number can take
+over that account, the agent account included. This was a deliberate choice for a demo with made-up
+data; for real client data it should send a reset link to the account's email or text a one-time
+code. The reset itself is server-only (the admin key never reaches the browser) and won't touch a
+number shared by two accounts.
 
 ### XSS and raw HTML
 Buyers type text that other people later see (names, phone numbers, search areas, folder notes),
