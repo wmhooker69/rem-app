@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { isConfigured } from "@/lib/auth";
+import { isConfigured, getCurrentUser } from "@/lib/auth";
 import { getFolder, type FolderHome } from "@/lib/folder";
 import { formatDay, homeFacts, priceOrNote } from "@/lib/format";
 import { HousePhoto } from "@/components/HousePhoto";
@@ -12,7 +12,12 @@ import { RemoveFromCart } from "./RemoveFromCart";
 import styles from "./folder.module.css";
 import { CLOSE_REASON_MESSAGE, showingBadge } from "@/lib/showing-rules";
 
-export const metadata: Metadata = { title: "My Cart · Real Estate by Marion" };
+/** The buyer sees "My Cart"; Marion sees that she's in a client's folder. */
+export async function generateMetadata(): Promise<Metadata> {
+  const user = isConfigured() ? await getCurrentUser() : null;
+  const title = user?.role === "agent" ? "Client folder · Real Estate by Marion" : "My Cart · Real Estate by Marion";
+  return { title };
+}
 
 export default function FolderPage({ params }: PageProps<"/folder/[clientId]">) {
   return (
