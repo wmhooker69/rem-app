@@ -17,7 +17,7 @@ follow-up task list, so no lead or showing request slips through.
 | Buyer | Marion (agent) |
 | --- | --- |
 | Free sign-up (name, email, phone, password) with email confirmation | Sortable client table: criteria, timeframe, activity |
-| Home criteria form — location (city/state/neighborhood), living space (min/max beds and baths, a square-footage range, land), budget and timeframe — with errors shown beside each field; North Carolina is the only searchable state, the rest greyed out | Follow-up tasks created automatically (new client, search changed, showing request, client note, paused, home added) |
+| Home criteria form — location (city/state/neighborhood), living space (min/max beds and baths, a square-footage range, land), a price range (Min/Max dropdowns, $100k–$1M, with "No min" and "No budget") and timeframe — with errors shown beside each field; North Carolina is the only searchable state, the rest greyed out | Follow-up tasks created automatically (new client, search changed, showing request, client note, paused, home added) |
 | First 5 homes right away, then 5 new ones each morning; a new batch right away when the search changes | Showing requests with status (requested → scheduled → completed, or declined / cancelled with a reason) |
 | Listings: Move to Cart · Remove · Restore. My Cart: Request showing · Remove | Download the client list as CSV for Excel/Sheets |
 | **Add a home** they found: search Marion's listings by address, street, neighborhood or city, or type it in (address, city, state, price, beds and baths required; the rest optional) | Told by a task when a client adds a home ("Look into…" for ones not in her listings) |
@@ -193,7 +193,7 @@ live site.
   pages to `/agent`; unknown pages and homes get the branded 404; APIs return the codes in the table
   above; link-preview images load without a login.
 - **Main flows**: sign-up and login errors under each field; criteria save (including the min/max
-  beds, baths and square-footage range); move to cart / remove / restore; request a showing from the
+  beds, baths, square-footage range and price range); move to cart / remove / restore; request a showing from the
   cart; notes create → edit → delete (and still there after reload); add a
   home from the listings and by typing it in (with the now-required price, beds and baths); Marion
   denies a showing and the buyer sees the reason
