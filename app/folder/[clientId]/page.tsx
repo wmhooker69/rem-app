@@ -58,7 +58,7 @@ async function Folder({ clientId }: { clientId: string }) {
 
       <div className={styles.layout}>
         <section aria-labelledby="homes" className={styles.main}>
-          <h2 id="homes">Homes in play</h2>
+          <h2 id="homes">Home Search</h2>
           <p className="small muted">Favorites and homes with a showing request.</p>
           {homes.length === 0 ? (
             <p className="notice">
