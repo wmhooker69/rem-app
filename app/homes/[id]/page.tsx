@@ -65,7 +65,7 @@ async function HomeDetails({ id }: { id: number }) {
     <>
       <p className="small">
         <Link href={viewer.role === "agent" ? "/agent" : "/dashboard"}>
-          ← {viewer.role === "agent" ? "All clients" : "Back to my homes"}
+          ← {viewer.role === "agent" ? "All clients" : "Back to New Listings"}
         </Link>
       </p>
 

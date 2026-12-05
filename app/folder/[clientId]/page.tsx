@@ -10,7 +10,7 @@ import { NotesPanel } from "./NotesPanel";
 import styles from "./folder.module.css";
 import { CLOSE_REASON_MESSAGE, showingBadge } from "@/lib/showing-rules";
 
-export const metadata: Metadata = { title: "Client folder · Real Estate by Marion" };
+export const metadata: Metadata = { title: "My Cart · Real Estate by Marion" };
 
 export default function FolderPage({ params }: PageProps<"/folder/[clientId]">) {
   return (
@@ -42,7 +42,7 @@ async function Folder({ clientId }: { clientId: string }) {
       <div className={styles.top}>
         <div>
           <p className={styles.eyebrow}>Client folder</p>
-          <h1>{isAgent ? name : "Your folder with Marion"}</h1>
+          <h1>{isAgent ? name : "My Cart"}</h1>
           <p className="muted small">
             {isAgent ? (
               <>
@@ -64,7 +64,7 @@ async function Folder({ clientId }: { clientId: string }) {
             <p className="notice">
               {isAgent
                 ? "No favorites or showing requests yet."
-                : <>No favorites yet. Tap ♡ Favorite on <Link href="/dashboard">your homes</Link> to add them here.</>}
+                : <>No favorites yet. Tap ♡ Favorite on a home in <Link href="/dashboard">New Listings</Link> to add it here.</>}
             </p>
           ) : (
             <ul className={styles.homes}>

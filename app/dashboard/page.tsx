@@ -13,7 +13,7 @@ import { HomeBoard } from "./HomeBoard";
 import DashboardLoading from "./loading";
 import styles from "./dashboard.module.css";
 
-export const metadata: Metadata = { title: "My homes · REM" };
+export const metadata: Metadata = { title: "New Listings · REM" };
 
 export default function DashboardPage() {
   return (
@@ -61,13 +61,11 @@ async function Dashboard() {
     .rpc("my_match_counts")
     .single<{ total: number; unsent: number }>();
 
-  const firstName = user.fullName?.split(" ")[0];
-
   return (
     <>
       <div className={styles.top}>
         <div>
-          <h1>{firstName ? `${firstName}'s homes` : "Your homes"}</h1>
+          <h1>New Listings</h1>
           <p className="muted">
             {counts?.total ?? 0} homes match your search · {counts?.unsent ?? 0} still
             to come · <Link href="/criteria">Edit search</Link>
