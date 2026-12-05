@@ -122,8 +122,6 @@ async function HomeDetails({ id }: { id: number }) {
           {delivery && (
             <HomeActions
               deliveryId={delivery.id}
-              listingId={l.id}
-              address={l.address}
               status={delivery.status}
               showing={showing}
             />

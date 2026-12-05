@@ -40,8 +40,6 @@ export function HomeCard({ delivery, showing }: Props) {
 
         <HomeActions
           deliveryId={delivery.id}
-          listingId={home.id}
-          address={home.address}
           status={delivery.status}
           showing={showing}
         />

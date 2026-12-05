@@ -7,6 +7,8 @@ import { formatDay, homeFacts, priceOrNote } from "@/lib/format";
 import { HousePhoto } from "@/components/HousePhoto";
 import { SetupNotice } from "@/components/SetupNotice";
 import { NotesPanel } from "./NotesPanel";
+import { RequestShowing } from "./RequestShowing";
+import { RemoveFromCart } from "./RemoveFromCart";
 import styles from "./folder.module.css";
 import { CLOSE_REASON_MESSAGE, showingBadge } from "@/lib/showing-rules";
 
@@ -68,7 +70,7 @@ async function Folder({ clientId }: { clientId: string }) {
           ) : (
             <ul className={styles.homes}>
               {homes.map((h) => (
-                <HomeThumb key={h.listing.id} home={h} />
+                <HomeThumb key={h.listing.id} home={h} isAgent={isAgent} />
               ))}
             </ul>
           )}
@@ -117,8 +119,8 @@ async function Folder({ clientId }: { clientId: string }) {
   );
 }
 
-function HomeThumb({ home }: { home: FolderHome }) {
-  const { listing: l, showing } = home;
+function HomeThumb({ home, isAgent }: { home: FolderHome; isAgent: boolean }) {
+  const { listing: l, showing, deliveryId, status } = home;
   return (
     <li className={`card ${styles.home}`}>
       <HousePhoto hue={l.photo_hue} label={`Illustration for ${l.address}`} />
@@ -142,6 +144,13 @@ function HomeThumb({ home }: { home: FolderHome }) {
             <span className="muted">Times:</span> {showing.preferred_times}
             {showing.note && <><br /><span className="muted">Note:</span> {showing.note}</>}
           </p>
+        )}
+        {/* Buyer actions on a home that's in the cart (a favorite). */}
+        {!isAgent && deliveryId != null && status !== "removed" && (
+          <div className={styles.thumbActions}>
+            {!showing && <RequestShowing deliveryId={deliveryId} listingId={l.id} address={l.address} />}
+            <RemoveFromCart deliveryId={deliveryId} address={l.address} />
+          </div>
         )}
       </div>
     </li>

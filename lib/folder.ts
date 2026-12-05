@@ -7,6 +7,7 @@ import type { AgentTask, Delivery, DeliveryStatus, Listing, SearchCriteria, Show
 
 export type FolderHome = {
   listing: Listing;
+  deliveryId: number | null;
   status: DeliveryStatus | null;
   showing: Pick<ShowingRequest, "status" | "preferred_times" | "note" | "created_at" | "close_reason" | "response_note"> | null;
 };
@@ -30,10 +31,10 @@ export async function getFolder(clientId: string) {
     supabase.from("search_criteria").select("*").eq("user_id", clientId).maybeSingle<SearchCriteria>(),
     supabase
       .from("deliveries")
-      .select("status, listing:listings(*)")
+      .select("id, status, listing:listings(*)")
       .eq("user_id", clientId)
       .eq("status", "favorite")
-      .returns<Pick<Delivery, "status" | "listing">[]>(),
+      .returns<Pick<Delivery, "id" | "status" | "listing">[]>(),
     supabase
       .from("showing_requests")
       .select("status, preferred_times, note, created_at, close_reason, response_note, listing:listings(*)")
@@ -58,10 +59,10 @@ export async function getFolder(clientId: string) {
   for (const s of showings.data ?? []) {
     if (homes.has(s.listing.id)) continue;
     const { listing, ...showing } = s;
-    homes.set(listing.id, { listing, status: "favorite", showing });
+    homes.set(listing.id, { listing, deliveryId: null, status: "favorite", showing });
   }
   for (const d of deliveries.data ?? []) {
-    if (!homes.has(d.listing.id)) homes.set(d.listing.id, { listing: d.listing, status: d.status, showing: null });
+    if (!homes.has(d.listing.id)) homes.set(d.listing.id, { listing: d.listing, deliveryId: d.id, status: d.status, showing: null });
   }
 
   return {
