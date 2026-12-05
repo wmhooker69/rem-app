@@ -24,7 +24,7 @@ const COLUMNS: { key: keyof ClientRow; label: string }[] = [
 ];
 
 // Sort timeframes by urgency rather than alphabetically.
-const URGENCY = ["1–3 months", "3–6 months", "6–12 months", "12–24 months", "12+ months", ""];
+const URGENCY = ["1–3 months", "3–6 months", "6–12 months", "12–24 months", ""];
 
 export function ClientTable({ rows }: { rows: ClientRow[] }) {
   const [sortKey, setSortKey] = useState<keyof ClientRow>("joined");

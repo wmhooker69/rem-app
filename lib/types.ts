@@ -11,15 +11,13 @@ export type Timeframe =
   | "1-3 months"
   | "3-6 months"
   | "6-12 months"
-  | "12-24 months"
-  | "12+ months";
+  | "12-24 months";
 
 export const TIMEFRAMES: { value: Timeframe; label: string }[] = [
   { value: "1-3 months", label: "1–3 months" },
   { value: "3-6 months", label: "3–6 months" },
   { value: "6-12 months", label: "6–12 months" },
   { value: "12-24 months", label: "12–24 months" },
-  { value: "12+ months", label: "12+ months" },
 ];
 
 /** search_criteria */
