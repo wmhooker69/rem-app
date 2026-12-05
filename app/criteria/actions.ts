@@ -111,7 +111,7 @@ export async function saveCriteria(
       client_id: user.id,
       kind: "new_client" satisfies TaskKind,
       title: `Welcome call: ${name} (buying ${TIMEFRAMES.find((t) => t.value === timeframe)?.label.toLowerCase()})`,
-      due_on: isoDay(timeframe === "asap" ? 0 : 1),
+      due_on: isoDay(1),
     });
     // First batch right away, so the dashboard isn't empty on day one.
     await deliverBatch(user.id);

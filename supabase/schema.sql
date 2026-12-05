@@ -55,7 +55,7 @@ create table if not exists public.search_criteria (
   max_price        int,
   min_lot_acres    numeric(6,2),
   max_lot_acres    numeric(6,2),
-  timeframe        text not null check (timeframe in ('asap', '1-3 months', '3-6 months', '6-12 months', '12+ months')),
+  timeframe        text not null check (timeframe in ('1-3 months', '3-6 months', '6-12 months', '12-24 months', '12+ months')),
   pushes_paused    boolean not null default false,
   updated_at       timestamptz not null default now()
 );
@@ -94,6 +94,12 @@ alter table public.listings alter column sqft         drop not null;
 alter table public.listings alter column lot_acres    drop not null;
 alter table public.listings alter column year_built   drop not null;
 create index if not exists listings_added_by_idx on public.listings (added_by) where added_by is not null;
+
+-- Timeframe options changed: drop 'As soon as possible', add '12-24 months'.
+-- Dropped and re-added by name so re-running this file updates an existing database.
+alter table public.search_criteria drop constraint if exists search_criteria_timeframe_check;
+alter table public.search_criteria add constraint search_criteria_timeframe_check
+  check (timeframe in ('1-3 months', '3-6 months', '6-12 months', '12-24 months', '12+ months'));
 
 -- ---------- Homes sent to a client (the daily batches) ----------
 create table if not exists public.deliveries (

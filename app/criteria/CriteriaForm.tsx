@@ -91,10 +91,10 @@ export function CriteriaForm({ initial, areas }: Props) {
             key={`cities-${usState}`}
             name="cities"
             aria-label="Other cities"
-            placeholder="Other cities, separated by commas"
+            placeholder="Leave blank to see all cities"
             defaultValue={otherCities.join(", ")}
           />
-          <span className="hint">Type none to search the whole state.</span>
+          <span className="hint">Add any others, separated by commas.</span>
         </div>
 
         <div className="field">
@@ -121,10 +121,10 @@ export function CriteriaForm({ initial, areas }: Props) {
             key={`hoods-${usState}`}
             name="neighborhoods"
             aria-label="Other neighborhoods"
-            placeholder="Other neighborhoods, separated by commas"
+            placeholder="Leave blank to see all neighborhoods"
             defaultValue={otherHoods.join(", ")}
           />
-          <span className="hint">Type none for any neighborhood.</span>
+          <span className="hint">Add any others, separated by commas.</span>
         </div>
       </fieldset>
 
@@ -186,7 +186,6 @@ export function CriteriaForm({ initial, areas }: Props) {
           <div className="field">
             <label htmlFor="timeframe">When do you plan to buy?</label>
             <select id="timeframe" name="timeframe" defaultValue={value("timeframe")} required {...invalid("timeframe")}>
-              <option value="" disabled>Choose one</option>
               {TIMEFRAMES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
             <FieldError field="timeframe" message={errors.timeframe} />
